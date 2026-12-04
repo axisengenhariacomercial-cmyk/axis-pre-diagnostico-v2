@@ -1,1 +1,44 @@
-(()=>{const steps=window.AXIS_STEPS||[],state={step:0,answers:{}};const $=id=>document.getElementById(id),fields=$("fields"),err=$("error");const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));function render(){const s=steps[state.step];$("step-label").textContent="ETAPA "+String(state.step+1).padStart(2,"0");$("step-title").textContent=s.title;$("count").textContent=(state.step+1)+" de "+steps.length;$("progress").style.width=((state.step+1)/steps.length*100)+"%";fields.innerHTML='<p>'+esc(s.description)+'</p>'+s.fields.map(f=>{if(f.notice)return '<div class="field"><p>'+esc(f.notice)+'</p></div>';const v=state.answers[f.id]||"",label='<label for="'+esc(f.id)+'">'+esc(f.label)+(f.required?" *":"")+'</label>';if(f.type==="select")return '<div class="field">'+label+'<select id="'+esc(f.id)+'"><option value="">Selecione</option>'+f.options.map(o=>'<option '+(v===o?"selected":"")+'>'+esc(o)+'</option>').join("")+'</select></div>';return '<div class="field">'+label+'<input id="'+esc(f.id)+'" type="'+esc(f.type)+'" value="'+esc(v)+'"></div>'}).join("");$("back").style.visibility=state.step?"visible":"hidden";$("next").textContent=state.step===steps.length-1?"Concluir":"Continuar →";}function save(){steps[state.step].fields.forEach(f=>{if(!f.notice&&$(f.id))state.answers[f.id]=$(f.id).value.trim()})}function valid(){for(const f of steps[state.step].fields){if(f.required&&!state.answers[f.id]){err.textContent="Preencha: "+f.label;err.classList.remove("hidden");return false}if(f.type==="email"&&state.answers[f.id]&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.answers[f.id])){err.textContent="Informe um e-mail válido.";err.classList.remove("hidden");return false}}err.classList.add("hidden");return true}$("start").onclick=()=>{$("intro").classList.add("hidden");$("form").classList.remove("hidden");render()};$("back").onclick=()=>{save();state.step--;render()};$("next").onclick=()=>{save();if(!valid())return;if(state.step<steps.length-1){state.step++;render()}else{console.info("Payload local de teste; nenhuma submissão foi enviada:",state.answers);$("form").classList.add("hidden");$("done").classList.remove("hidden")}}})();
+(()=> {
+const steps=window.AXIS_STEPS||[],state={step:0,answers:{}};
+const $=id=>document.getElementById(id),fields=$("fields"),err=$("error");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function render(){
+ const s=steps[state.step];
+ $("step-label").textContent="ETAPA "+String(state.step+1).padStart(2,"0")+" · "+s.title.toUpperCase();
+ $("step-title").textContent=s.title;
+ $("count").textContent=(state.step+1)+" de "+steps.length;
+ $("progress").style.width=((state.step+1)/steps.length*100)+"%";
+ fields.innerHTML="<p>"+esc(s.description)+"</p>"+s.fields.map(f=>{
+  const v=state.answers[f.id]??"";
+  const label='<label'+(f.type==="checkbox"?'':' for="'+esc(f.id)+'"')+'>'+(f.question?esc(f.question)+" · ":"")+esc(f.label)+(f.required?" *":"")+"</label>";
+  if(f.type==="select")return '<div class="field">'+label+'<select id="'+esc(f.id)+'"><option value="">Selecione</option>'+f.options.map(o=>'<option value="'+esc(o)+'" '+(v===o?"selected":"")+'>'+esc(o)+'</option>').join("")+'</select></div>';
+  if(f.type==="checkbox")return '<fieldset class="field choices">'+label+f.options.map((o,i)=>'<label class="choice"><input type="checkbox" name="'+esc(f.id)+'" value="'+esc(o)+'" '+(Array.isArray(v)&&v.includes(o)?"checked":"")+'><span>'+esc(o)+'</span></label>').join("")+'</fieldset>';
+  if(f.type==="textarea")return '<div class="field">'+label+'<textarea id="'+esc(f.id)+'" rows="4" placeholder="Escreva sua resposta">'+esc(v)+'</textarea>'+(f.helper?'<p>'+esc(f.helper)+'</p>':"")+'</div>';
+  return '<div class="field">'+label+'<input id="'+esc(f.id)+'" type="'+esc(f.type)+'" value="'+esc(v)+'" '+(f.id==="cnpj"?'inputmode="numeric"':"")+'></div>';
+ }).join("");
+ $("back").style.visibility=state.step?"visible":"hidden";
+ $("next").textContent=state.step===steps.length-1?"Concluir":"Continuar →";
+ err.classList.add("hidden");
+}
+function save(){
+ steps[state.step].fields.forEach(f=>{
+  if(f.type==="checkbox")state.answers[f.id]=Array.from(fields.querySelectorAll('input[name="'+f.id+'"]:checked')).map(x=>x.value);
+  else if(!f.notice&&$(f.id))state.answers[f.id]=$(f.id).value.trim();
+ });
+}
+function valid(){
+ for(const f of steps[state.step].fields){
+  const v=state.answers[f.id];
+  if(f.required&&(!v||(Array.isArray(v)&&!v.length))){err.textContent="Preencha: "+f.label;err.classList.remove("hidden");return false;}
+  if(f.type==="email"&&v&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){err.textContent="Informe um e-mail válido.";err.classList.remove("hidden");return false;}
+ }
+ err.classList.add("hidden");return true;
+}
+$("start").onclick=()=>{$("intro").classList.add("hidden");$("form").classList.remove("hidden");render();};
+$("back").onclick=()=>{save();state.step--;render();};
+$("next").onclick=()=>{save();if(!valid())return;if(state.step<steps.length-1){state.step++;render();}else{
+ const payload={schemaVersion:"2.0",answers:state.answers,submittedAt:new Date().toISOString()};
+ console.info("Pré-diagnóstico preenchido. Envio ao backend ainda não configurado:",payload);
+ $("form").classList.add("hidden");$("done").classList.remove("hidden");
+}};
+})();
