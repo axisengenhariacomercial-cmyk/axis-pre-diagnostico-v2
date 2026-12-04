@@ -1,52 +1,36 @@
 # Arquitetura AXIS V2
 
 ## Componentes
-- **Frontend:** formulário web responsivo, sem segredos nem credenciais privadas.
-- **Hospedagem estática:** publica a interface a partir do repositório GitHub.
-- **API server-side:** recebe e valida a submissão; autentica-se com o Google e grava na planilha existente.
-- **Google Sheets:** armazenamento inicial das respostas brutas, preservando a planilha e o histórico atuais.
-- **Motor determinístico:** aplica as regras da matriz AXIS e calcula classificações.
-- **IA:** interpreta evidências e resultados; não recalcula maturidade.
-- **Relatório:** geração após validação; envio somente após aprovação explícita.
+- GitHub Pages: hospedagem estática do formulário.
+- Cloudflare Worker: endpoint público controlado, valida a submissão e grava no Google Sheets com credencial server-side.
+- Google Sheets: armazenamento das respostas reais e matriz de interpretação.
+- GitHub Actions: testes, consulta agendada à planilha e orquestração do processamento.
+- Motor determinístico AXIS: classifica os eixos e maturidade.
+- API OpenAI: interpreta os resultados e redige a análise, sem recalcular classificações.
+- GitHub Actions: geração do PDF e integração com serviço de e-mail.
 
-## Fluxo de coleta
-1. Respondente preenche o formulário.
-2. Frontend valida os campos obrigatórios e envia o payload para a API.
-3. API valida formato, campos e tamanho do payload.
-4. API registra a submissão na planilha Google Sheets existente.
-5. API retorna sucesso somente após confirmação da gravação.
-6. Frontend apresenta confirmação ao respondente apenas após sucesso; em caso de falha, mantém as respostas preenchidas e informa que o envio não foi concluído.
+## Fluxo
+1. Respondente preenche o formulário no GitHub Pages.
+2. Frontend envia payload ao Cloudflare Worker.
+3. Worker valida campos, origem e cabeçalhos da planilha.
+4. Worker registra a resposta na aba configurada e devolve confirmação.
+5. GitHub Actions consulta periodicamente respostas ainda não processadas.
+6. Motor AXIS calcula maturidade e classificações.
+7. A API OpenAI recebe resultados estruturados e evidências permitidas.
+8. O pipeline valida a saída da IA, gera o PDF e envia o e-mail.
+9. O processamento é marcado para evitar duplicidade.
 
-## Integração Google Sheets
-- Reutilizar a planilha atual indicada pelo responsável do projeto.
-- Preservar a aba e a ordem atual das colunas; não apagar nem reordenar dados existentes.
-- Mapear os campos do formulário para os cabeçalhos reais antes de ativar a escrita.
-- O export atual contém cabeçalhos duplicados para e-mail profissional e prioridade dos desafios. O mapeamento deve tratar essas duplicidades explicitamente, sem deslocar colunas.
-- Registrar data/hora de submissão e identificador único, evitando duplicação em reenvios.
-- A API deve usar credencial server-side. Nunca expor service account, token OAuth ou chave privada no frontend.
-- Não utilizar Google Apps Script.
+## Segurança
+- Service Account Google e chaves OpenAI/e-mail ficam somente em secrets.
+- Nunca expor credenciais no JavaScript do navegador.
+- CORS não substitui autenticação nem proteção antiabuso; ativar Turnstile e rate limiting antes de divulgação pública.
+- Worker não contém nem executa o motor, a chamada OpenAI ou envio de relatório.
+- GitHub Actions consulta a planilha por agendamento; não existe gatilho nativo instantâneo de nova linha do Sheets para Actions nesta arquitetura.
 
-## Hospedagem e segredos
-- GitHub é o repositório e fluxo de versionamento; não é, por si só, o backend.
-- A interface pode ser publicada em hospedagem estática.
-- A API precisa de hospedagem com suporte a funções server-side.
-- Credenciais e IDs sensíveis devem ser configurados como variáveis de ambiente no serviço de backend.
-- O provedor definitivo de hospedagem da API ainda precisa ser escolhido/configurado.
-
-## Fluxo completo futuro
-1. Coleta e validação das respostas.
-2. Registro com identificador único na planilha.
-3. Execução do motor determinístico.
-4. Interpretação executiva com limites de evidência.
-5. Validação dos campos e da nomenclatura externa.
-6. Geração do PDF.
-7. Revisão e liberação do envio.
-
-## Guardrails
-- Não inferir causa/impacto sem evidência.
-- Desconhecimento não é automaticamente fragilidade.
-- Maturidade não é desempenho.
-- Falhas de gravação interrompem a confirmação de envio.
-- Testes não enviam e-mails.
-- Segredos permanecem somente no backend.
-- A V1 permanece intacta.
+## Estado / pendências
+- Worker criado, mas ainda não publicado/configurado no Cloudflare.
+- URL do Worker ainda não configurada em frontend/config.js.
+- GID e cabeçalhos devem ser confirmados na planilha viva antes da primeira gravação.
+- GitHub Pages workflow será configurado nesta branch de testes.
+- Integração de leitura agendada, motor em pipeline, OpenAI, PDF e e-mail permanecem etapas seguintes.
+- Não substituir o Typeform nem mesclar na main até validação ponta a ponta.
