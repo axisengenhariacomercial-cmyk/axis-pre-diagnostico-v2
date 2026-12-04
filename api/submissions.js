@@ -54,6 +54,14 @@ module.exports = async function handler(req, res) {
     const token = req.body.submissionId && /^[a-zA-Z0-9-]{12,80}$/.test(req.body.submissionId)
       ? req.body.submissionId
       : require("crypto").randomUUID();
+    const tokenRange = "'" + title + "'!AE2:AE";
+    const existingTokens = await sheets.spreadsheets.values.get({
+      spreadsheetId: SPREADSHEET_ID,
+      range: tokenRange
+    });
+    const alreadySaved = (existingTokens.data.values || []).some(values => values[0] === token);
+    if (alreadySaved) return json(res, 200, { ok: true, submissionId: token, duplicate: true });
+
     const submittedAt = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
     const row = toSheetRow(req.body, { submittedAt, token });
     await sheets.spreadsheets.values.append({
