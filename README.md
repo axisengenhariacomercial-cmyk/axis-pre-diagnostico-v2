@@ -1,34 +1,33 @@
 # AXIS — Pré-Diagnóstico Comercial V2
 
-Nova plataforma digital de Pré-Diagnóstico Comercial AXIS.
+Plataforma digital de Pré-Diagnóstico Comercial AXIS. A V1 permanece intacta.
 
-## Objetivo
-Evoluir a experiência de coleta, a inteligência da entrega e a plataforma, preservando a metodologia validada na V1. A V1 permanece intacta.
+## Componentes
+- frontend/: formulário web responsivo publicado no GitHub Pages.
+- worker/: ponte segura Cloudflare Worker para registrar submissões no Google Sheets.
+- backend/engine/: motor determinístico AXIS e testes.
+- .github/workflows/: testes automatizados e publicação do frontend.
+- docs/: arquitetura, mapeamento e instruções operacionais.
 
-## Estrutura
-- `frontend/`: interface web responsiva e questionário.
-- `backend/engine/`: motor determinístico e testes.
-- `api/` (a implementar): endpoint seguro para receber submissões e gravá-las na planilha Google Sheets existente.
-- `docs/`: arquitetura, mapeamentos e decisões técnicas.
-- `supabase/`: não utilizado nesta arquitetura inicial.
+## Fluxo planejado
+1. O respondente preenche o formulário hospedado no GitHub Pages.
+2. O Cloudflare Worker valida e registra as respostas na planilha Google Sheets existente.
+3. GitHub Actions consulta periodicamente novas respostas.
+4. O motor determinístico calcula a maturidade e classifica os eixos.
+5. A API da OpenAI interpreta exclusivamente as evidências e resultados calculados.
+6. GitHub Actions gera o PDF e aciona o envio por e-mail.
 
-## Arquitetura de coleta
-- O código e versionamento ficam no GitHub.
-- A interface será publicada em hospedagem estática.
-- O envio será feito por um endpoint server-side seguro, em hospedagem com suporte a funções/API.
-- As respostas brutas continuarão na planilha Google Sheets já utilizada pela AXIS.
-- Nenhuma credencial Google ou chave privada poderá ficar no JavaScript do navegador.
-- Não utilizar Google Apps Script.
+## Guardrails
+- A IA não recalcula maturidade nem inventa evidências.
+- Ausência de informação não é automaticamente fragilidade.
+- O motor é determinístico e separado da interpretação textual.
+- Segredos Google/OpenAI/e-mail ficam em secrets, nunca no frontend ou no repositório.
+- Não utilizar Google Apps Script, Vercel ou Supabase.
+- Não substituir o Typeform nem publicar a versão definitiva antes dos testes ponta a ponta.
 
-## Princípios
-- Motor determinístico separado da interpretação por IA.
-- IA não recalcula maturidade nem inventa evidências, causas ou impactos.
-- Diferenciar fatos declarados, sinais, hipóteses e ausência de evidência.
-- Testes sem envio automático de e-mails.
-- Segredos somente em variáveis de ambiente protegidas no backend.
-
-## Estado
-- Questionário V2 migrado provisoriamente do CSV de respostas do Typeform.
-- Motor determinístico com testes iniciais automatizados.
-- Estrutura da planilha atual identificada; integração de escrita ainda não implementada.
-- Alternativas e lógicas condicionais do questionário ainda precisam ser conferidas com a definição original do Typeform antes da substituição definitiva.
+## Estado atual
+- Formulário V2 migrado provisoriamente do CSV histórico.
+- Motor e testes iniciais existentes.
+- Worker de integração Sheets criado; ainda depende da configuração Cloudflare e da confirmação dos cabeçalhos da planilha viva.
+- Frontend ainda depende da URL do Worker em frontend/config.js.
+- Integração OpenAI, geração PDF, e-mail e leitura agendada ainda não implementadas.
