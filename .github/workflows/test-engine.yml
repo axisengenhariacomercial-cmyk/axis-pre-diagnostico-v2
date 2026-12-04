@@ -1,4 +1,4 @@
-name: AXIS Engine Tests
+name: AXIS V2 Tests
 
 on:
   push:
@@ -10,7 +10,7 @@ on:
       - v2-foundation
 
 jobs:
-  engine-tests:
+  tests:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -19,9 +19,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check questionnaire JavaScript syntax
+      - name: Install dependencies
+        run: npm install
+      - name: Check JavaScript syntax
         run: |
           node --check frontend/questions.js
           node --check frontend/app.js
-      - name: Run AXIS engine regression tests
-        run: node backend/engine/axis-engine.test.js
+          node --check api/submissions.js
+          node --check api/lib/sheets-mapping.js
+      - name: Run AXIS V2 tests
+        run: npm test
