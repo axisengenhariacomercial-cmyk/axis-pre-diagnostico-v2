@@ -120,8 +120,8 @@
     const fragile = vals.filter(x => ["Frágil","Frágil forte"].includes(x)).length;
     const developing = vals.filter(x => ["Em desenvolvimento","Consistente com atenção","Tensão relevante"].includes(x)).length;
     if (fragile >= 2 && vals.every(x => x !== "Inconclusivo")) return "N1";
-    if (fragile === 1) return "N2";
-    if (developing >= 1 || vals.includes("Consistente (preliminar)")) return "N3";
+    if (fragile === 1 || developing >= 2) return "N2";
+    if (developing === 1 || vals.includes("Consistente (preliminar)")) return "N3";
     if (vals.every(x => ["Consistente","Consistente com atenção"].includes(x)) &&
         axes.e2.classificacao === "Consistente" &&
         !["Frágil","Frágil forte"].includes(axes.e3.classificacao)) return "N4";
