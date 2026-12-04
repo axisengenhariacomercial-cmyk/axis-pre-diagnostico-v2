@@ -39,7 +39,9 @@ async function submit(){
  state.submitting=true;next.disabled=true;next.textContent="Enviando…";err.classList.add("hidden");
  if(!state.submissionId)state.submissionId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"axis-"+Date.now()+"-"+Math.random().toString(36).slice(2);
  try{
-  const response=await fetch("/api/submissions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({schemaVersion:"2.0",submissionId:state.submissionId,answers:state.answers})});
+  const apiBase=String(window.AXIS_API_URL||"").replace(/\\/$/,"");
+  if(!apiBase)throw new Error("O formulário ainda não está conectado ao serviço de recebimento. Tente novamente mais tarde.");
+  const response=await fetch(apiBase+"/submissions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({schemaVersion:"2.0",submissionId:state.submissionId,answers:state.answers})});
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.ok)throw new Error(result.error||"Não foi possível registrar suas respostas.");
   $("form").classList.add("hidden");$("done").classList.remove("hidden");
