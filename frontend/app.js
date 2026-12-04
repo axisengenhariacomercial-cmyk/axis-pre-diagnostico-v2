@@ -1,5 +1,5 @@
 (()=> {
-const steps=window.AXIS_STEPS||[],state={step:0,answers:{},submitting:false};
+const steps=window.AXIS_STEPS||[],state={step:0,answers:{},submitting:false,submissionId:null};
 const $=id=>document.getElementById(id),fields=$("fields"),err=$("error"),next=$("next");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function render(){
@@ -37,9 +37,9 @@ function valid(){
 }
 async function submit(){
  state.submitting=true;next.disabled=true;next.textContent="Enviando…";err.classList.add("hidden");
- const submissionId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"axis-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+ if(!state.submissionId)state.submissionId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"axis-"+Date.now()+"-"+Math.random().toString(36).slice(2);
  try{
-  const response=await fetch("/api/submissions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({schemaVersion:"2.0",submissionId,answers:state.answers})});
+  const response=await fetch("/api/submissions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({schemaVersion:"2.0",submissionId:state.submissionId,answers:state.answers})});
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.ok)throw new Error(result.error||"Não foi possível registrar suas respostas.");
   $("form").classList.add("hidden");$("done").classList.remove("hidden");
