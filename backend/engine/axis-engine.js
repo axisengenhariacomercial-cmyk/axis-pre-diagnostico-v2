@@ -97,7 +97,7 @@
     const developmentFragile = includesAny(q22, ["nao existe um processo estruturado","nao existe processo estruturado","nao existe um processo", "desenvolvimento acontece de forma pontual"]);
     const developmentNone = includesAny(q22, ["nao existe um processo estruturado de desenvolvimento"]);
     const concentrationVeryHigh = includesAny(q21, ["muito concentrado"]);
-    const concentrationHigh = includesAny(q21, ["concentrado — alguns vendedores","concentrado - alguns vendedores"]);
+    const concentrationHigh = q21.includes("concentrado") && q21.includes("vendedores");
     if (developmentStrong) return { classificacao: "Consistente", riscoConcentracao: concentrationVeryHigh ? "Alerta de dependência" : "Sem alerta elevado identificado" };
     if (developmentNone && concentrationVeryHigh) return { classificacao: "Frágil forte", riscoConcentracao: "Elevado" };
     if (developmentFragile && concentrationVeryHigh) return { classificacao: "Frágil", riscoConcentracao: "Elevado" };
