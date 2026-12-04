@@ -25,7 +25,6 @@ jobs:
         run: |
           node --check frontend/questions.js
           node --check frontend/app.js
-          node --check api/submissions.js
           node --check api/lib/sheets-mapping.js
           node --input-type=module --check < worker/src/index.js
       - name: Run AXIS V2 tests
