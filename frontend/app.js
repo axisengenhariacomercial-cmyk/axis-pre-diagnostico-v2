@@ -1,6 +1,6 @@
 (()=> {
-const steps=window.AXIS_STEPS||[],state={step:0,answers:{}};
-const $=id=>document.getElementById(id),fields=$("fields"),err=$("error");
+const steps=window.AXIS_STEPS||[],state={step:0,answers:{},submitting:false};
+const $=id=>document.getElementById(id),fields=$("fields"),err=$("error"),next=$("next");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function render(){
  const s=steps[state.step];
@@ -12,12 +12,13 @@ function render(){
   const v=state.answers[f.id]??"";
   const label='<label'+(f.type==="checkbox"?'':' for="'+esc(f.id)+'"')+'>'+(f.question?esc(f.question)+" · ":"")+esc(f.label)+(f.required?" *":"")+"</label>";
   if(f.type==="select")return '<div class="field">'+label+'<select id="'+esc(f.id)+'"><option value="">Selecione</option>'+f.options.map(o=>'<option value="'+esc(o)+'" '+(v===o?"selected":"")+'>'+esc(o)+'</option>').join("")+'</select></div>';
-  if(f.type==="checkbox")return '<fieldset class="field choices">'+label+f.options.map((o,i)=>'<label class="choice"><input type="checkbox" name="'+esc(f.id)+'" value="'+esc(o)+'" '+(Array.isArray(v)&&v.includes(o)?"checked":"")+'><span>'+esc(o)+'</span></label>').join("")+'</fieldset>';
+  if(f.type==="checkbox")return '<fieldset class="field choices">'+label+f.options.map(o=>'<label class="choice"><input type="checkbox" name="'+esc(f.id)+'" value="'+esc(o)+'" '+(Array.isArray(v)&&v.includes(o)?"checked":"")+'><span>'+esc(o)+'</span></label>').join("")+'</fieldset>';
   if(f.type==="textarea")return '<div class="field">'+label+'<textarea id="'+esc(f.id)+'" rows="4" placeholder="Escreva sua resposta">'+esc(v)+'</textarea>'+(f.helper?'<p>'+esc(f.helper)+'</p>':"")+'</div>';
   return '<div class="field">'+label+'<input id="'+esc(f.id)+'" type="'+esc(f.type)+'" value="'+esc(v)+'" '+(f.id==="cnpj"?'inputmode="numeric"':"")+'></div>';
  }).join("");
  $("back").style.visibility=state.step?"visible":"hidden";
- $("next").textContent=state.step===steps.length-1?"Concluir":"Continuar →";
+ next.textContent=state.step===steps.length-1?"Concluir":"Continuar →";
+ next.disabled=state.submitting;
  err.classList.add("hidden");
 }
 function save(){
@@ -34,11 +35,22 @@ function valid(){
  }
  err.classList.add("hidden");return true;
 }
+async function submit(){
+ state.submitting=true;next.disabled=true;next.textContent="Enviando…";err.classList.add("hidden");
+ const submissionId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"axis-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+ try{
+  const response=await fetch("/api/submissions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({schemaVersion:"2.0",submissionId,answers:state.answers})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.ok)throw new Error(result.error||"Não foi possível registrar suas respostas.");
+  $("form").classList.add("hidden");$("done").classList.remove("hidden");
+ }catch(error){
+  err.textContent=error.message||"Falha no envio. Suas respostas continuam preenchidas; tente novamente.";
+  err.classList.remove("hidden");
+ }finally{
+  state.submitting=false;next.disabled=false;next.textContent="Concluir";
+ }
+}
 $("start").onclick=()=>{$("intro").classList.add("hidden");$("form").classList.remove("hidden");render();};
 $("back").onclick=()=>{save();state.step--;render();};
-$("next").onclick=()=>{save();if(!valid())return;if(state.step<steps.length-1){state.step++;render();}else{
- const payload={schemaVersion:"2.0",answers:state.answers,submittedAt:new Date().toISOString()};
- console.info("Pré-diagnóstico preenchido. Envio ao backend ainda não configurado:",payload);
- $("form").classList.add("hidden");$("done").classList.remove("hidden");
-}};
+$("next").onclick=async()=>{if(state.submitting)return;save();if(!valid())return;if(state.step<steps.length-1){state.step++;render();}else await submit();};
 })();
