@@ -8,7 +8,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { classifyE3 } = require("./axis-engine.js");
+const { classifyE1, classifyE3 } = require("./axis-engine.js");
 
 const real002 = classifyE3({
   q21: "Concentrado, alguns vendedores respondem por uma parcela relevante do resultado",
@@ -37,5 +37,16 @@ const unknownDevelopment = classifyE3({
 
 assert.equal(unknownDevelopment.classificacao, "Inconclusivo",
   "Resposta desconhecida em Q22 não pode ser convertida em fragilidade.");
+
+const real004 = classifyE1({
+  q11: "",
+  q15: "",
+  q20: "Não sei dizer"
+});
+
+assert.equal(real004.respostas[2], "Desconhecido",
+  "REAL-004: Q20 'Não sei dizer' deve permanecer como evidência desconhecida.");
+assert.equal(real004.classificacao, "Inconclusivo",
+  "REAL-004: sem evidência suficiente no Eixo 1, a classificação deve ser inconclusiva.");
 
 console.log("Testes iniciais do motor AXIS: concluídos.");
