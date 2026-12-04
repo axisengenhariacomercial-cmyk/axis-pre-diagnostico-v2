@@ -19,5 +19,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check questionnaire JavaScript syntax
+        run: |
+          node --check frontend/questions.js
+          node --check frontend/app.js
       - name: Run AXIS engine regression tests
         run: node backend/engine/axis-engine.test.js
