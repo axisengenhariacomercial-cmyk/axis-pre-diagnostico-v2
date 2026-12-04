@@ -95,7 +95,7 @@ function validatePayload(payload) {
     const value = a[key];
     if (Array.isArray(value) ? value.length === 0 : !text(value)) return `Campo obrigatório ausente: ${label}.`;
   }
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(text(a.email))) return "E-mail inválido.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text(a.email))) return "E-mail inválido.";
   return null;
 }
 
