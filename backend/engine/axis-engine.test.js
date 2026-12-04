@@ -1,0 +1,41 @@
+/**
+ * Testes de regressão iniciais — AXIS V2
+ * Executar com: node backend/engine/axis-engine.test.js
+ *
+ * Casos baseados nas respostas reais já registradas na planilha.
+ * Estes testes validam o comportamento esperado; não alteram a metodologia.
+ */
+"use strict";
+
+const assert = require("node:assert/strict");
+const { classifyE3 } = require("./axis-engine.js");
+
+const real002 = classifyE3({
+  q21: "Concentrado, alguns vendedores respondem por uma parcela relevante do resultado",
+  q22: "Não existe um processo estruturado de desenvolvimento"
+});
+
+assert.equal(real002.classificacao, "Em desenvolvimento",
+  "REAL-002: desenvolvimento inexistente deve ser classificado junto da concentração observada.");
+assert.equal(real002.riscoConcentracao, "Atenção",
+  "REAL-002: a resposta textual de concentração deve ser reconhecida como concentração relevante.");
+
+const real003 = classifyE3({
+  q21: "Relativamente distribuído, existe diferença de performance, mas o resultado é bem distribuído",
+  q22: "Existem treinamentos e acompanhamentos periódicos, mas sem uma estrutura contínua"
+});
+
+assert.equal(real003.classificacao, "Em desenvolvimento",
+  "REAL-003: treinamentos e acompanhamentos periódicos sem estrutura contínua devem permanecer em desenvolvimento.");
+assert.equal(real003.riscoConcentracao, "Não determinado",
+  "REAL-003: distribuição relativa não deve gerar alerta de concentração.");
+
+const unknownDevelopment = classifyE3({
+  q21: "Relativamente distribuído",
+  q22: "Não sei dizer"
+});
+
+assert.equal(unknownDevelopment.classificacao, "Inconclusivo",
+  "Resposta desconhecida em Q22 não pode ser convertida em fragilidade.");
+
+console.log("Testes iniciais do motor AXIS: concluídos.");
