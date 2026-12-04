@@ -1,0 +1,12 @@
+{
+  "name": "axis-pre-diagnostico-v2",
+  "version": "2.0.0",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "googleapis": "^144.0.0"
+  },
+  "scripts": {
+    "test": "node backend/engine/axis-engine.test.js && node api/lib/sheets-mapping.test.js"
+  }
+}
