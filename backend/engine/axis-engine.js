@@ -35,7 +35,7 @@
     if (question === "q20") {
       if (norm(v) === "nao" || includesAny(v, ["nao existe", "nao temos metodologia"])) return "Fragilidade forte";
       if (includesAny(v, ["sim, e e seguida pela equipe"])) return "Forte";
-      if (includesAny(v, ["existe parcialmente", "parcialmente"]) ) return "Atenção";
+      if (includesAny(v, ["existe parcialmente", "parcialmente", "sim, mas sua aplicacao e inconsistente"])) return "Atenção";
     }
     return UNKNOWN;
   }
@@ -68,9 +68,10 @@
     const unknown = [q17,q18,q19].filter(v => !v || includesAny(v, ["nao sei dizer","nao sei"])).length;
     const routineStrong = includesAny(q17, ["rotina estruturada e periodica"]);
     const routineReactive = includesAny(q17, ["apenas quando surge algum problema","quando surge algum problema"]);
+    const routineFragile = includesAny(q17, ["acompanhados de forma eventual", "sao acompanhados de forma eventual"]);
     const routineAbsent = includesAny(q17, ["nao existe uma rotina"]);
     const visibilityStrong = includesAny(q18, ["sim, com base em dados"]);
-    const visibilityPartial = includesAny(q18, ["apenas alguns pontos"]);
+    const visibilityPartial = includesAny(q18, ["apenas alguns pontos", "temos essa percepcao, mas nao dados suficientes para confirmar"]);
     const visibilityAbsent = includesAny(q18, ["nao conseguimos identificar com clareza"]);
     const trustHigh = includesAny(q19, ["4 - confio","5 - confio","4 — boa","5 — confio totalmente"]) || /^([45])\b/.test(q19);
     const trustLow = includesAny(q19, ["1 - nao confio","2 - confio pouco"]) || /^([12])\b/.test(q19);
@@ -82,12 +83,13 @@
     else if (routineStrong && visibilityStrong && trustHigh) result = "Consistente";
     else if (routineStrong && visibilityStrong && trustMid) result = "Consistente com atenção";
     else if (routineStrong && visibilityPartial && trustHigh) result = "Consistente com atenção";
+    else if (routineFragile && visibilityPartial && trustHigh) result = "Em desenvolvimento";
     else if (routineReactive && visibilityPartial && trustMid) result = "Em desenvolvimento";
     else if ((routineAbsent || routineReactive) && (visibilityAbsent || visibilityPartial) && trustLow) result = "Frágil";
     else if (routineStrong && visibilityStrong && trustLow) result = "Tensão relevante";
     else if (routineStrong || visibilityStrong || trustHigh) result = "Consistente com atenção";
     else if (routineReactive || visibilityPartial || trustMid) result = "Em desenvolvimento";
-    return { classificacao: result, evidencias: { routineStrong, visibilityStrong, visibilityPartial, trustHigh, trustMid, trustLow, unknown } };
+    return { classificacao: result, evidencias: { routineStrong, routineReactive, routineFragile, visibilityStrong, visibilityPartial, trustHigh, trustMid, trustLow, unknown } };
   }
 
   function classifyE3(a) {
