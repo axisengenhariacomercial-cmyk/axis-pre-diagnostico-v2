@@ -49,4 +49,26 @@ assert.equal(real004.respostas[2], "Desconhecido",
 assert.equal(real004.classificacao, "Inconclusivo",
   "REAL-004: sem evidência suficiente no Eixo 1, a classificação deve ser inconclusiva.");
 
+
+const real019 = require("./axis-engine.js").evaluate({
+  q11: "Sim, mas ainda existem algumas inconsistências",
+  q15: "O acompanhamento acontece de forma pontual, quando necessário",
+  q20: "Sim, mas sua aplicação é inconsistente",
+  q16: "Faturamento / vendas, Taxa de conversão",
+  q17: "São acompanhados de forma eventual",
+  q18: "Temos essa percepção, mas não dados suficientes para confirmar",
+  q19: "Confio parcialmente",
+  q21: "Muito concentrado, a maior parte do resultado depende de um ou poucos vendedores",
+  q22: "O desenvolvimento acontece de forma pontual ou quando surgem problemas de performance"
+});
+
+assert.equal(real019.axes.e1.classificacao, "Em desenvolvimento",
+  "REAL-019: Eixo 1 deve reproduzir a Matriz de Interpretação.");
+assert.equal(real019.axes.e2.classificacao, "Em desenvolvimento",
+  "REAL-019: Eixo 2 deve reproduzir a Matriz de Interpretação.");
+assert.equal(real019.axes.e3.classificacao, "Frágil",
+  "REAL-019: Eixo 3 deve reproduzir a Matriz de Interpretação.");
+assert.equal(real019.maturity, "N2",
+  "REAL-019: maturidade deve reproduzir a Matriz de Interpretação.");
+
 console.log("Testes iniciais do motor AXIS: concluídos.");
