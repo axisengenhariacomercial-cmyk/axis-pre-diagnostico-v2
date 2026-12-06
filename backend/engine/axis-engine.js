@@ -108,11 +108,36 @@
     return { classificacao: "Inconclusivo", riscoConcentracao: concentrationVeryHigh ? "Alerta de dependência" : "Indeterminado" };
   }
 
-  function reliability(axes) {
-    const vals = Object.values(axes);
-    if (vals.some(x => x === "Inconclusivo")) return "Baixa";
-    if (vals.some(x => x === "Tensão relevante")) return "Média";
-    if (vals.some(x => x.includes("preliminar"))) return "Média";
+  function reliability(input, axes) {
+    const a = input || {};
+    const q17 = norm(a.q17), q18 = norm(a.q18), q19 = norm(a.q19);
+    const e2Unknown = [q17, q18, q19].filter(v =>
+      !v || includesAny(v, ["nao sei dizer", "nao sei"])
+    ).length;
+    const explicitContext = norm(a.context || a.tension || a.contradiction);
+
+    // Confiabilidade mede suficiência, coerência e qualidade das evidências,
+    // não a maturidade nem a intensidade das fragilidades operacionais.
+    if (a.centralContradiction === true ||
+        includesAny(explicitContext, ["contradicao central", "contradicao entre respostas"])) {
+      return "Baixa";
+    }
+    if (Object.values(axes).some(x => x === "Inconclusivo") || e2Unknown >= 2) {
+      return "Baixa";
+    }
+
+    const limitedVisibility = includesAny(q18, [
+      "temos essa percepcao, mas nao dados suficientes para confirmar",
+      "apenas alguns pontos",
+      "nao temos dados suficientes"
+    ]);
+    const relevantTension = includesAny(explicitContext, ["tensao"]);
+
+    // Limitação localizada de evidência ou tensão relevante: confiabilidade média.
+    if (relevantTension || limitedVisibility) return "Média";
+
+    // Eixos em desenvolvimento/frágeis e riscos de concentração, isoladamente,
+    // não reduzem a confiabilidade quando as evidências são informativas e coerentes.
     return "Alta";
   }
 
@@ -143,7 +168,7 @@
       maturity,
       maturityLabel: ({N1:"Estruturação",N2:"Em desenvolvimento",N3:"Estruturada",N4:"Estrutura avançada",Inconclusiva:"Inconclusiva"})[maturity],
       axes,
-      reliability: reliability({e1:axes.e1.classificacao,e2:axes.e2.classificacao,e3:axes.e3.classificacao}),
+      reliability: reliability(a, {e1:axes.e1.classificacao,e2:axes.e2.classificacao,e3:axes.e3.classificacao}),
       safeguards: [
         "Performance, faturamento e atingimento de metas não alteram a maturidade estrutural.",
         "Q21 isolada não reduz maturidade; concentração é analisada em conjunto com Q22.",
