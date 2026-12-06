@@ -60,6 +60,9 @@
     else if (unknown === 1 && strong === 2) result = "Consistente (preliminar)";
     else if (unknown === 1 && strong === 1) result = "Inconclusivo";
     else if (weak === 1 && strong === 2) result = "Consistente com atenção";
+    // Uma Fragilidade somada a duas Atenções não possui mecanismo Forte de compensação.
+    // A matriz não traz combinação nominal; aplicar leitura conservadora coerente com E1-28/29.
+    else if (weak === 1 && strong === 0 && attention === 2) result = "Em desenvolvimento";
     else if (strong === 1 && attention === 2) result = "Em desenvolvimento";
     else if (attention === 3) result = "Em desenvolvimento";
     else if (weak === 1 && (strong + attention) === 2) result = "Consistente com atenção";
