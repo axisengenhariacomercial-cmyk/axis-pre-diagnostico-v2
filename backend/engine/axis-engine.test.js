@@ -90,6 +90,29 @@ assert.equal(real018.maturity, "N2",
 assert.equal(real018.reliability, "Alta",
   "REAL-018: fragilidades operacionais e concentração não reduzem confiabilidade quando as evidências são informativas e coerentes.");
 
+
+
+// REAL-010 — Rede Prepara: rotina estruturada, visibilidade percebida sem dados,
+// confiança parcial; concentração elevada com desenvolvimento contínuo.
+const real010 = evaluate({
+  q11: "Existe parcialmente, mas não é seguido de forma consistente",
+  q15: "Existe um acompanhamento, mas não há um padrão definido para a equipe",
+  q20: "Sim, mas sua aplicação é inconsistente",
+  q16: "Número de oportunidades, Pipeline / negócios em andamento, Faturamento / vendas",
+  q17: "Existe uma rotina estruturada e periódica de acompanhamento",
+  q18: "Temos essa percepção, mas não dados suficientes para confirmar",
+  q19: "Confio parcialmente",
+  q21: "Muito concentrado, a maior parte do resultado depende de um ou poucos vendedores",
+  q22: "Existe um processo contínuo de desenvolvimento e acompanhamento"
+});
+assert.equal(real010.axes.e1.classificacao, "Em desenvolvimento");
+assert.equal(real010.axes.e2.classificacao, "Em desenvolvimento");
+assert.equal(real010.axes.e3.classificacao, "Consistente");
+assert.equal(real010.axes.e3.impacto, "Forte com risco relevante");
+assert.equal(real010.axes.e3.riscoConcentracao, "Alerta de sustentabilidade");
+assert.equal(real010.reliability, "Média");
+assert.equal(real010.maturity, "N2");
+
 console.log("Testes iniciais do motor AXIS: concluídos.");
 
 
