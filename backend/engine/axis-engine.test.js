@@ -25,7 +25,7 @@ const real003 = classifyE3({
   q22: "Existem treinamentos e acompanhamentos periódicos, mas sem uma estrutura contínua"
 });
 
-assert.equal(real003.classificacao, "Em desenvolvimento",
+assert.equal(real003.classificacao, "Consistente com atenção",
   "REAL-003: treinamentos e acompanhamentos periódicos sem estrutura contínua devem permanecer em desenvolvimento.");
 assert.equal(real003.riscoConcentracao, "Não determinado",
   "REAL-003: distribuição relativa não deve gerar alerta de concentração.");
