@@ -8,7 +8,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { classifyE1, classifyE3 } = require("./axis-engine.js");
+const { classifyE1, classifyE3, evaluate } = require("./axis-engine.js");
 
 const real002 = classifyE3({
   q21: "Concentrado, alguns vendedores respondem por uma parcela relevante do resultado",
@@ -91,3 +91,87 @@ assert.equal(real018.reliability, "Alta",
   "REAL-018: fragilidades operacionais e concentração não reduzem confiabilidade quando as evidências são informativas e coerentes.");
 
 console.log("Testes iniciais do motor AXIS: concluídos.");
+
+
+// Cenário 1 — Q21 desconhecido não invalida Q22 informativo nem reduz confiabilidade.
+const scenario1 = evaluate({
+  q11: "Sim, totalmente definido e seguido",
+  q15: "Existe um processo definido, com próximos contatos e prazos estabelecidos",
+  q20: "Sim, e é seguida pela equipe",
+  q17: "Existe uma rotina estruturada e periódica",
+  q18: "Sim, com base em dados",
+  q19: "Confio totalmente",
+  q21: "Não sei dizer",
+  q22: "Existe um processo contínuo de desenvolvimento e acompanhamento"
+});
+assert.equal(scenario1.axes.e3.classificacao, "Consistente",
+  "Cenário 1: Q22 informativo deve sustentar E3 mesmo sem resposta em Q21.");
+assert.equal(scenario1.reliability, "Alta",
+  "Cenário 1: ausência isolada de Q21 não reduz confiabilidade.");
+
+// Cenário 2 — informação existe, mas o respondente não tem acesso.
+const scenario2 = evaluate({
+  q11: "Sim, totalmente definido e seguido",
+  q15: "Existe um processo definido, com próximos contatos e prazos estabelecidos",
+  q20: "Sim, e é seguida pela equipe",
+  q17: "Existe uma rotina estruturada e periódica",
+  q18: "A informação existe, mas não tenho acesso aos indicadores",
+  q19: "Confio totalmente",
+  q21: "Relativamente distribuído",
+  q22: "Existem treinamentos e acompanhamentos periódicos, mas sem uma estrutura contínua"
+});
+assert.notEqual(scenario2.axes.e2.classificacao, "Frágil",
+  "Cenário 2: falta de acesso do respondente não deve ser tratada como ausência de gestão.");
+assert.equal(scenario2.reliability, "Média",
+  "Cenário 2: limitação de acesso deve reduzir a confiabilidade para Média.");
+
+// Cenário 3 — Q17 desconhecido, com evidências independentes em Q18 e Q19.
+const scenario3 = evaluate({
+  q11: "Sim, totalmente definido e seguido",
+  q15: "Existe um processo definido, com próximos contatos e prazos estabelecidos",
+  q20: "Sim, e é seguida pela equipe",
+  q17: "Não sei dizer",
+  q18: "Sim, com base em dados",
+  q19: "Confio totalmente",
+  q21: "Relativamente distribuído",
+  q22: "Existem treinamentos e acompanhamentos periódicos, mas sem uma estrutura contínua"
+});
+assert.notEqual(scenario3.axes.e2.classificacao, "Inconclusivo",
+  "Cenário 3: um desconhecimento em Q17 não invalida evidências independentes em Q18 e Q19.");
+assert.equal(scenario3.reliability, "Média",
+  "Cenário 3: desconhecimento localizado em pergunta central gera confiabilidade Média.");
+
+// Cenário 4 — contradição central explicitamente identificada em E2.
+const scenario4 = evaluate({
+  q11: "Sim, totalmente definido e seguido",
+  q15: "Existe um processo definido, com próximos contatos e prazos estabelecidos",
+  q20: "Sim, e é seguida pela equipe",
+  q17: "Existe uma rotina estruturada e periódica",
+  q18: "Não conseguimos identificar com clareza como os dados orientam decisões",
+  q19: "Confio totalmente",
+  q21: "Relativamente distribuído",
+  q22: "Existem treinamentos e acompanhamentos periódicos, mas sem uma estrutura contínua",
+  centralContradiction: true,
+  contradictionAxis: "e2"
+});
+assert.equal(scenario4.axes.e2.classificacao, "Inconclusivo",
+  "Cenário 4: contradição central em E2 torna o eixo inconclusivo.");
+assert.equal(scenario4.reliability, "Baixa",
+  "Cenário 4: contradição central compromete a confiabilidade.");
+
+// Cenário 5 — tensão localizada sem contradição direta não é tratada como fragilidade automática.
+const scenario5 = evaluate({
+  q11: "Sim, totalmente definido e seguido",
+  q15: "Existe um processo definido, com próximos contatos e prazos estabelecidos",
+  q20: "Sim, e é seguida pela equipe",
+  q17: "São acompanhados regularmente, mas sem uma rotina definida",
+  q18: "Sim, com base em dados",
+  q19: "Confio totalmente",
+  q21: "Relativamente distribuído",
+  q22: "Existem treinamentos e acompanhamentos periódicos, mas sem uma estrutura contínua",
+  context: "Tensão: CRM estruturado e análise de dados, mas sem cadência formal de acompanhamento"
+});
+assert.notEqual(scenario5.axes.e2.classificacao, "Inconclusivo",
+  "Cenário 5: tensão localizada não torna automaticamente o eixo inconclusivo.");
+assert.equal(scenario5.reliability, "Média",
+  "Cenário 5: tensão interpretativa explícita e relevante gera confiabilidade Média.");
