@@ -104,10 +104,10 @@ const scenario1 = evaluate({
   q21: "Não sei dizer",
   q22: "Existe um processo contínuo de desenvolvimento e acompanhamento"
 });
-assert.equal(scenario1.axes.e3.classificacao, "Consistente",
-  "Cenário 1: Q22 informativo deve sustentar E3 mesmo sem resposta em Q21.");
-assert.equal(scenario1.reliability, "Alta",
-  "Cenário 1: ausência isolada de Q21 não reduz confiabilidade.");
+assert.equal(scenario1.axes.e3.classificacao, "Forte com evidência parcial",
+  "Cenário 1: Q22 forte deve sustentar E3 como evidência parcial, sem presumir distribuição em Q21.");
+assert.equal(scenario1.reliability, "Média",
+  "Cenário 1: ausência de Q21 limita a confiabilidade do Eixo 3, conforme E3-19.");
 
 // Cenário 2 — informação existe, mas o respondente não tem acesso.
 const scenario2 = evaluate({
