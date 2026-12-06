@@ -41,27 +41,34 @@
   }
 
   function classifyE1(a) {
-    const c = [
-      classifyProcess(a.q11, "q11"),
-      classifyProcess(a.q15, "q15"),
-      classifyProcess(a.q20, "q20")
-    ];
-    const known = c.filter(x => x !== UNKNOWN);
-    const strong = c.filter(x => x === "Forte").length;
-    const attention = c.filter(x => x === "Atenção").length;
-    const weak = c.filter(x => x === "Fragilidade" || x === "Fragilidade forte").length;
-    const severe = c.filter(x => x === "Fragilidade forte").length;
-    let result;
-    if (known.length < 2) result = "Inconclusivo";
-    else if (severe >= 2 || (severe === 1 && attention >= 2) || weak >= 2) result = "Frágil";
-    else if (strong === 3) result = "Consistente";
-    else if (strong === 2 && attention === 1) result = "Consistente com atenção";
-    else if (strong >= 1 && weak === 1 && attention === 0) result = "Consistente com atenção";
+    const c = [classifyProcess(a.q11, "q11"), classifyProcess(a.q15, "q15"), classifyProcess(a.q20, "q20")];
+    const counts = x => c.filter(v => v === x).length;
+    const strong = counts("Forte"), attention = counts("Atenção");
+    const weak = counts("Fragilidade") + counts("Fragilidade forte");
+    const severe = counts("Fragilidade forte"), unknown = counts(UNKNOWN);
+    const key = c.join("|");
+    let result = "Inconclusivo";
+    // Regras específicas E1-01 a E1-15 prevalecem sobre agrupamentos gerais.
+    if (key === "Forte|Forte|Forte") result = "Consistente";
+    else if (strong === 2 && attention === 1) result = "Forte com atenção";
+    else if (severe === 3) result = "Frágil forte";
+    else if (weak >= 2) result = "Frágil";
+    else if (severe === 1 && strong === 2) result = "Tensão / investigar";
+    else if (severe === 1 && strong === 1 && attention === 1) result = "Em desenvolvimento";
+    else if (unknown === 3) result = "Inconclusivo";
+    else if (unknown >= 2) result = "Inconclusivo";
+    else if (unknown === 1 && strong === 2) result = "Consistente (preliminar)";
+    else if (unknown === 1 && strong === 1) result = "Inconclusivo";
+    else if (weak === 1 && strong === 2) result = "Consistente com atenção";
+    else if (strong === 1 && attention === 2) result = "Em desenvolvimento";
+    else if (attention === 3) result = "Em desenvolvimento";
+    else if (weak === 1 && (strong + attention) === 2) result = "Consistente com atenção";
+    else if (knownCount(c) < 2) result = "Inconclusivo";
     else if (strong >= 1 || attention >= 2) result = "Em desenvolvimento";
-    else result = "Inconclusivo";
-    if (known.length === 2 && strong === 2) result = "Consistente (preliminar)";
     return { classificacao: result, respostas: c };
   }
+
+  function knownCount(values) { return values.filter(x => x !== UNKNOWN).length; }
 
   function classifyE2(a) {
     const q17 = norm(a.q17), q18 = norm(a.q18), q19 = norm(a.q19), q16 = norm(a.q16);
@@ -98,71 +105,73 @@
 
   function classifyE3(a) {
     const q21 = norm(a.q21), q22 = norm(a.q22);
-    if (!q22 || includesAny(q22, ["nao sei dizer","nao sei"])) return { classificacao: "Inconclusivo", riscoConcentracao: "Indeterminado" };
-    const developmentStrong = includesAny(q22, ["processo continuo de desenvolvimento e acompanhamento"]);
-    const developmentFragile = includesAny(q22, ["nao existe um processo estruturado","nao existe processo estruturado","nao existe um processo", "desenvolvimento acontece de forma pontual"]);
-    const developmentNone = includesAny(q22, ["nao existe um processo estruturado de desenvolvimento"]);
+    const unknown21 = !q21 || includesAny(q21, ["nao sei dizer", "nao sei"]);
+    const unknown22 = !q22 || includesAny(q22, ["nao sei dizer", "nao sei"]);
     const concentrationVeryHigh = includesAny(q21, ["muito concentrado"]);
-    const concentrationHigh = q21.includes("concentrado") && q21.includes("vendedores");
-    if (developmentStrong) return { classificacao: "Consistente", riscoConcentracao: concentrationVeryHigh ? "Alerta de dependência" : "Sem alerta elevado identificado" };
-    if (developmentNone && concentrationVeryHigh) return { classificacao: "Frágil forte", riscoConcentracao: "Elevado" };
-    if (developmentFragile && concentrationVeryHigh) return { classificacao: "Frágil", riscoConcentracao: "Elevado" };
-    if (developmentFragile) return { classificacao: "Em desenvolvimento", riscoConcentracao: concentrationHigh ? "Atenção" : "Não determinado" };
-    if (includesAny(q22, ["treinamentos e acompanhamentos periodicos"])) return { classificacao: "Em desenvolvimento", riscoConcentracao: concentrationVeryHigh ? "Alerta de dependência" : "Não determinado" };
-    return { classificacao: "Inconclusivo", riscoConcentracao: concentrationVeryHigh ? "Alerta de dependência" : "Indeterminado" };
+    const concentrationHigh = includesAny(q21, ["concentrado, alguns", "concentrado — alguns", "concentrado - alguns"]) ||
+      (q21.includes("concentrado") && !concentrationVeryHigh);
+    const distributionGood = includesAny(q21, ["bem distribuido", "relativamente distribuido"]);
+    const developmentStrong = includesAny(q22, ["processo continuo de desenvolvimento e acompanhamento"]);
+    const developmentAdequate = includesAny(q22, ["treinamentos e acompanhamentos periodicos", "treinamentos e acompanhamentos periódicos"]);
+    const developmentFragile = includesAny(q22, ["desenvolvimento acontece de forma pontual", "nao existe um processo estruturado de desenvolvimento", "nao existe processo estruturado"]);
+    const developmentSevere = includesAny(q22, ["nao existe um processo estruturado de desenvolvimento"]);
+    if (unknown22) return { classificacao: "Inconclusivo", impacto: "Evidência insuficiente", riscoConcentracao: concentrationVeryHigh ? "Alerta de sustentabilidade" : "Indeterminado" };
+    if (unknown21) {
+      if (developmentStrong) return { classificacao: "Consistente (evidência parcial)", impacto: "Forte com evidência parcial", riscoConcentracao: "Indeterminado" };
+      if (developmentSevere) return { classificacao: "Fragilidade (evidência parcial)", impacto: "Fragilidade com evidência parcial", riscoConcentracao: "Indeterminado" };
+      if (developmentAdequate || developmentFragile) return { classificacao: "Em desenvolvimento", impacto: "Evidência parcial", riscoConcentracao: "Indeterminado" };
+      return { classificacao: "Inconclusivo", impacto: "Evidência insuficiente", riscoConcentracao: "Indeterminado" };
+    }
+    if (developmentStrong) return { classificacao: "Consistente", impacto: concentrationVeryHigh ? "Forte com risco relevante" : concentrationHigh ? "Forte com risco" : "Forte", riscoConcentracao: concentrationVeryHigh ? "Alerta de sustentabilidade" : concentrationHigh ? "Atenção" : "Sem alerta elevado identificado" };
+    if (developmentAdequate) return { classificacao: concentrationVeryHigh ? "Em desenvolvimento com risco relevante" : concentrationHigh ? "Em desenvolvimento" : "Consistente com atenção", impacto: concentrationVeryHigh ? "Em desenvolvimento com risco relevante" : "Consistente com atenção", riscoConcentracao: concentrationVeryHigh ? "Elevado" : concentrationHigh ? "Atenção" : "Não determinado" };
+    if (developmentSevere) {
+      if (concentrationVeryHigh || concentrationHigh) return { classificacao: "Fragilidade de alto impacto", impacto: "Fragilidade de alto impacto", riscoConcentracao: "Elevado" };
+      return { classificacao: "Frágil", impacto: "Fragilidade", riscoConcentracao: "Sem alerta elevado identificado" };
+    }
+    if (developmentFragile) {
+      if (concentrationVeryHigh) return { classificacao: "Fragilidade de alto impacto", impacto: "Fragilidade de alto impacto", riscoConcentracao: "Elevado" };
+      if (concentrationHigh) return { classificacao: "Fragilidade relevante", impacto: "Fragilidade relevante", riscoConcentracao: "Atenção" };
+      return { classificacao: "Em desenvolvimento", impacto: "Em desenvolvimento", riscoConcentracao: "Não determinado" };
+    }
+    return { classificacao: "Inconclusivo", impacto: "Evidência insuficiente", riscoConcentracao: concentrationVeryHigh ? "Alerta de sustentabilidade" : "Indeterminado" };
   }
 
   function reliability(input, axes) {
     const a = input || {};
-    const q17 = norm(a.q17), q18 = norm(a.q18), q19 = norm(a.q19);
-    const e2Unknown = [q17, q18, q19].filter(v =>
-      !v || includesAny(v, ["nao sei dizer", "nao sei"])
-    ).length;
-    const explicitContext = norm(a.context || a.tension || a.contradiction);
-
-    // Contradição central compromete a interpretação; não escolher uma resposta arbitrariamente.
-    if (a.centralContradiction === true ||
-        includesAny(explicitContext, ["contradicao central", "contradicao entre respostas"])) {
-      return "Baixa";
-    }
-
-    // Inconclusão em eixo central ou múltiplas lacunas relevantes pode inviabilizar a leitura.
-    if (Object.values(axes).some(x => x === "Inconclusivo") || e2Unknown >= 2) {
-      return "Baixa";
-    }
-
-    const limitedVisibility = includesAny(q18, [
-      "temos essa percepcao, mas nao dados suficientes para confirmar",
-      "apenas alguns pontos",
-      "nao temos dados suficientes"
-    ]);
-    const accessLimited = includesAny(q18, [
-      "a informacao existe, mas nao tenho acesso",
-      "nao tenho acesso aos indicadores",
-      "outra area acompanha"
-    ]);
-    const q17Unknown = !q17 || includesAny(q17, ["nao sei dizer", "nao sei"]);
-    const relevantTension = includesAny(explicitContext, ["tensao"]);
-
-    // Limitações localizadas de evidência, acesso ou tensão interpretativa: média.
-    if (relevantTension || limitedVisibility || accessLimited || q17Unknown) return "Média";
-
-    // Fragilidade operacional, concentração ou ausência de rotina formal, isoladamente,
-    // não reduzem a confiabilidade quando as evidências são informativas e coerentes.
+    const q17 = norm(a.q17), q18 = norm(a.q18), q19 = norm(a.q19), q22 = norm(a.q22);
+    const unknown = v => !v || includesAny(v, ["nao sei dizer", "nao sei"]);
+    const centralUnknown = [a.q11,a.q15,a.q20,a.q17,a.q18,a.q19,q22].filter(unknown).length;
+    const explicit = norm([a.context,a.tension,a.contradiction].filter(Boolean).join(" "));
+    if (a.centralContradiction === true || includesAny(explicit, ["contradicao central","contradicao entre respostas"])) return "Baixa";
+    if (a.contradictionAxis === "e2" && a.centralContradiction) return "Baixa";
+    const e1Unknown = [a.q11,a.q15,a.q20].filter(unknown).length;
+    const e2Unknown = [a.q17,a.q18,a.q19].filter(unknown).length;
+    const e3Unknown = [a.q22].filter(unknown).length;
+    if (e1Unknown >= 2 || e2Unknown >= 2 || e3Unknown >= 1 || centralUnknown >= 3) return "Baixa";
+    const limited = includesAny(q18, ["temos essa percepcao, mas nao dados suficientes", "apenas alguns pontos", "nao temos dados suficientes", "a informacao existe, mas nao tenho acesso", "nao tenho acesso aos indicadores", "outra area acompanha"]);
+    const tension = includesAny(explicit, ["tensao"]);
+    if (limited || tension || unknown(q17) || unknown(q19)) return "Média";
     return "Alta";
   }
 
-  function classifyMaturity(axes, e3) {
-    const vals = [axes.e1.classificacao, axes.e2.classificacao, axes.e3.classificacao];
-    if (axes.e2.classificacao === "Inconclusivo" || vals.filter(x => x === "Inconclusivo").length >= 2) return "Inconclusiva";
-    const fragile = vals.filter(x => ["Frágil","Frágil forte"].includes(x)).length;
-    const developing = vals.filter(x => ["Em desenvolvimento","Consistente com atenção","Tensão relevante"].includes(x)).length;
-    if (fragile >= 2 && vals.every(x => x !== "Inconclusivo")) return "N1";
-    if (fragile === 1 || developing >= 2) return "N2";
-    if (developing === 1 || vals.includes("Consistente (preliminar)")) return "N3";
-    if (vals.every(x => ["Consistente","Consistente com atenção"].includes(x)) &&
-        axes.e2.classificacao === "Consistente" &&
-        !["Frágil","Frágil forte"].includes(axes.e3.classificacao)) return "N4";
+  function classifyMaturity(axes) {
+    const e1 = axes.e1.classificacao, e2 = axes.e2.classificacao, e3 = axes.e3.classificacao;
+    const vals = [e1,e2,e3];
+    if (e2 === "Inconclusivo" || vals.filter(x => x === "Inconclusivo").length >= 2) return "Inconclusiva";
+    const highImpact = e3 === "Fragilidade de alto impacto" || e3 === "Fragilidade relevante";
+    const severe = vals.filter(x => ["Frágil","Frágil forte","Fragilidade de alto impacto"].includes(x)).length;
+    const developing = vals.filter(x => ["Em desenvolvimento","Em desenvolvimento com risco relevante","Consistente com atenção","Forte com atenção","Tensão relevante","Tensão / investigar","Fragilidade relevante"].includes(x)).length;
+    const consistent = vals.filter(x => ["Consistente","Consistente com atenção","Consistente (preliminar)","Forte com atenção"].includes(x)).length;
+    // DM-06: fragilidade estrutural central e baixa consistência geral.
+    if (severe >= 2 && consistent === 0) return "N1";
+    // DM-07 a DM-09: fragilidade estrutural de alto impacto impede N4.
+    if (highImpact) return "N2";
+    // DM-05: desenvolvimento/fragilidade relevante em dois ou mais eixos.
+    if (developing >= 2 || severe >= 1) return "N2";
+    // DM-04: base consistente com desenvolvimento localizado em um eixo.
+    if (developing === 1 && consistent >= 2) return "N3";
+    // DM-01 a DM-03: três eixos consistentes, sem fragilidade estrutural de alto impacto.
+    if (consistent === 3 && e2 === "Consistente" && !highImpact) return "N4";
     return "N2";
   }
 
@@ -173,9 +182,9 @@
       e2: classifyE2(a),
       e3: classifyE3(a)
     };
-    const maturity = classifyMaturity(axes, axes.e3);
+    const maturity = classifyMaturity(axes);
     return {
-      engineVersion: "0.1.0",
+      engineVersion: "0.2.0",
       maturity,
       maturityLabel: ({N1:"Estruturação",N2:"Em desenvolvimento",N3:"Estruturada",N4:"Estrutura avançada",Inconclusiva:"Inconclusiva"})[maturity],
       axes,
