@@ -85,7 +85,7 @@
     const visibilityAbsent = includesAny(q18, ["nao conseguimos identificar com clareza"]);
     const trustHigh = includesAny(q19, ["4 - confio","5 - confio","4 — boa","5 — confio totalmente"]) || /^([45])\b/.test(q19);
     const trustLow = includesAny(q19, ["1 - nao confio","2 - confio pouco"]) || /^([12])\b/.test(q19);
-    const trustMid = includesAny(q19, ["3 - confio","3 — confio"]) || /^3\b/.test(q19);
+    const trustMid = includesAny(q19, ["3 - confio","3 — confio","confio parcialmente"]) || /^3\b/.test(q19);
     const noIndicators = includesAny(q16, ["nao acompanhamos indicadores comerciais"]);
     let result = "Inconclusivo";
     if (unknown >= 2) result = "Inconclusivo";
@@ -93,6 +93,7 @@
     else if (routineStrong && visibilityStrong && trustHigh) result = "Consistente";
     else if (routineStrong && visibilityStrong && trustMid) result = "Consistente com atenção";
     else if (routineStrong && visibilityPartial && trustHigh) result = "Consistente com atenção";
+    else if (routineStrong && visibilityPartial && trustMid) result = "Em desenvolvimento";
     else if (visibilityAccessLimited && (routineStrong || routineFragile || routineReactive) && (trustHigh || trustMid)) result = "Em desenvolvimento";
     else if (routineFragile && visibilityPartial && trustHigh) result = "Em desenvolvimento";
     else if (routineReactive && visibilityPartial && trustMid) result = "Em desenvolvimento";
