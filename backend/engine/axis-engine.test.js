@@ -175,3 +175,68 @@ assert.notEqual(scenario5.axes.e2.classificacao, "Inconclusivo",
   "Cenário 5: tensão localizada não torna automaticamente o eixo inconclusivo.");
 assert.equal(scenario5.reliability, "Média",
   "Cenário 5: tensão interpretativa explícita e relevante gera confiabilidade Média.");
+
+
+// Auditoria comparativa dos 20 casos oficiais da Matriz V10.
+// A auditoria registra diferenças sem alterar a regra nem mascarar divergências.
+const strongBase = {
+  q11: "Sim, totalmente definido e seguido pela equipe",
+  q15: "Existe um processo definido, com próximos contatos e prazos estabelecidos",
+  q20: "Sim, e é seguida pela equipe",
+  q16: "Faturamento / vendas; Taxa de conversão; Ticket médio; Pipeline / negócios em andamento",
+  q17: "Existe uma rotina estruturada e periódica de acompanhamento",
+  q18: "Sim, com base em dados",
+  q19: "5 — Confio totalmente",
+  q21: "Bem distribuído — a maior parte da equipe contribui de forma consistente",
+  q22: "Existe um processo contínuo de desenvolvimento e acompanhamento"
+};
+const weakBase = {
+  q11: "Não temos um processo comercial definido",
+  q15: "Não temos um processo estruturado de acompanhamento",
+  q20: "Não",
+  q16: "Não acompanhamos indicadores comerciais",
+  q17: "Não existe uma rotina de acompanhamento",
+  q18: "Não conseguimos identificar com clareza",
+  q19: "1 — Não confio",
+  q21: "Muito concentrado — a maior parte do resultado depende de um ou poucos vendedores",
+  q22: "Não existe um processo estruturado de desenvolvimento"
+};
+const matrixAuditCases = [
+  ["CT-01", strongBase, ["Consistente","Consistente","Consistente","Alta","N4"]],
+  ["CT-02", strongBase, ["Consistente","Consistente","Consistente","Alta","N4"]],
+  ["CT-03", {...strongBase,q22:"Existem treinamentos e acompanhamentos periódicos, mas sem uma estrutura contínua"}, ["Consistente","Consistente","Em desenvolvimento","Alta","N3"]],
+  ["CT-04", {...strongBase,q11:"Sim, mas ainda existem algumas inconsistências",q15:"Existe um acompanhamento, mas não há um padrão definido para a equipe",q20:"Existe parcialmente, mas não é seguido de forma consistente",q16:"Faturamento / vendas",q17:"São analisados apenas quando surge algum problema ou necessidade",q18:"Conseguimos identificar apenas alguns pontos",q19:"3 — Confio parcialmente",q21:"Concentrado — alguns vendedores respondem por uma parcela relevante do resultado",q22:"O desenvolvimento acontece de forma pontual ou quando surgem problemas de performance"}, ["Em desenvolvimento","Em desenvolvimento","Em desenvolvimento","Média","N2"]],
+  ["CT-05", weakBase, ["Frágil forte","Frágil forte","Frágil forte","Média","N1"]],
+  ["CT-06", weakBase, ["Frágil forte","Frágil forte","Frágil forte","Média","N1"]],
+  ["CT-07", {...strongBase,q21:"Muito concentrado — a maior parte do resultado depende de um ou poucos vendedores"}, ["Consistente","Consistente","Consistente","Média","N4"]],
+  ["CT-08", {...strongBase,q21:"Muito concentrado — a maior parte do resultado depende de um ou poucos vendedores"}, ["Consistente","Consistente","Consistente","Média","N4"]],
+  ["CT-09", {...strongBase,q21:"Muito concentrado — a maior parte do resultado depende de um ou poucos vendedores",q22:"Não existe um processo estruturado de desenvolvimento"}, ["Consistente","Consistente","Frágil forte","Média","N2"]],
+  ["CT-10", {q11:"Não sei dizer",q15:"Não sei dizer",q20:"Não sei dizer",q16:"Não sei dizer",q17:"Não sei dizer",q18:"Não sei dizer",q19:"Não sei dizer",q21:"Não sei dizer",q22:"Não sei dizer"}, ["Em análise","Em análise","Em análise","Baixa","Inconclusiva"]],
+  ["CT-11", {...strongBase,q11:"Não temos um processo comercial definido"}, ["Em análise","Consistente","Consistente","Baixa","Inconclusiva"]],
+  ["CT-12", {...strongBase,q21:"Muito concentrado — a maior parte do resultado depende de um ou poucos vendedores"}, ["Consistente","Consistente","Consistente","Média","N4"]],
+  ["CT-13", {...strongBase,q21:"Muito concentrado — a maior parte do resultado depende de um ou poucos vendedores",q22:"Não existe um processo estruturado de desenvolvimento"}, ["Consistente","Consistente","Frágil forte","Média","N2"]],
+  ["CT-14", weakBase, ["Frágil forte","Frágil forte","Frágil forte","Média","N1"]],
+  ["CT-15", strongBase, ["Consistente","Consistente","Consistente","Alta","N4"]],
+  ["CT-16", {...strongBase,q11:"Sim, mas ainda existem algumas inconsistências"}, ["Em desenvolvimento","Consistente","Consistente","Alta","N3"]],
+  ["CT-17", {...strongBase,q15:"Não temos um processo estruturado de acompanhamento",q20:"Não"}, ["Em análise","Consistente","Consistente","Baixa","Inconclusiva"]],
+  ["CT-18", strongBase, ["Consistente","Consistente","Consistente","Alta","N4"]],
+  ["CT-19", weakBase, ["Frágil forte","Frágil forte","Frágil forte","Média","N1"]],
+  ["CT-20", strongBase, ["Consistente","Consistente","Consistente","Alta","N4"]]
+];
+const normalizeExpected = value => value === "Em análise" ? "Inconclusivo" : value;
+const auditDifferences = [];
+for (const [code, input, expected] of matrixAuditCases) {
+  const actual = evaluate(input);
+  const got = [
+    actual.axes.e1.classificacao,
+    actual.axes.e2.classificacao,
+    actual.axes.e3.classificacao,
+    actual.reliability,
+    actual.maturity
+  ];
+  const exp = [normalizeExpected(expected[0]),normalizeExpected(expected[1]),normalizeExpected(expected[2]),expected[3],
+    expected[4].startsWith("N") ? expected[4].slice(0,2) : expected[4]];
+  const diffs = got.map((v,i) => v === exp[i] ? null : ({field:["E1","E2","E3","Confiabilidade","Maturidade"][i],expected:exp[i],actual:v})).filter(Boolean);
+  if (diffs.length) auditDifferences.push({code,diffs});
+}
+console.log("AUDITORIA MATRIZ V10 CT-01 A CT-20:", JSON.stringify(auditDifferences));
