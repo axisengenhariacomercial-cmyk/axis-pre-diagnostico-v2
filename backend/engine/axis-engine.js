@@ -66,12 +66,15 @@
   function classifyE2(a) {
     const q17 = norm(a.q17), q18 = norm(a.q18), q19 = norm(a.q19), q16 = norm(a.q16);
     const unknown = [q17,q18,q19].filter(v => !v || includesAny(v, ["nao sei dizer","nao sei"])).length;
+    const centralContradiction = a.centralContradiction === true && (!a.contradictionAxis || a.contradictionAxis === "e2");
+    if (centralContradiction) return { classificacao: "Inconclusivo", evidencias: { centralContradiction: true, unknown } };
     const routineStrong = includesAny(q17, ["rotina estruturada e periodica"]);
     const routineReactive = includesAny(q17, ["apenas quando surge algum problema","quando surge algum problema"]);
     const routineFragile = includesAny(q17, ["acompanhados de forma eventual", "sao acompanhados de forma eventual"]);
     const routineAbsent = includesAny(q17, ["nao existe uma rotina"]);
     const visibilityStrong = includesAny(q18, ["sim, com base em dados"]);
     const visibilityPartial = includesAny(q18, ["apenas alguns pontos", "temos essa percepcao, mas nao dados suficientes para confirmar"]);
+    const visibilityAccessLimited = includesAny(q18, ["a informacao existe, mas nao tenho acesso", "a informação existe, mas não tenho acesso", "nao tenho acesso aos indicadores", "não tenho acesso aos indicadores", "outra area acompanha", "outra área acompanha"]);
     const visibilityAbsent = includesAny(q18, ["nao conseguimos identificar com clareza"]);
     const trustHigh = includesAny(q19, ["4 - confio","5 - confio","4 — boa","5 — confio totalmente"]) || /^([45])\b/.test(q19);
     const trustLow = includesAny(q19, ["1 - nao confio","2 - confio pouco"]) || /^([12])\b/.test(q19);
@@ -83,13 +86,14 @@
     else if (routineStrong && visibilityStrong && trustHigh) result = "Consistente";
     else if (routineStrong && visibilityStrong && trustMid) result = "Consistente com atenção";
     else if (routineStrong && visibilityPartial && trustHigh) result = "Consistente com atenção";
+    else if (visibilityAccessLimited && (routineStrong || routineFragile || routineReactive) && (trustHigh || trustMid)) result = "Em desenvolvimento";
     else if (routineFragile && visibilityPartial && trustHigh) result = "Em desenvolvimento";
     else if (routineReactive && visibilityPartial && trustMid) result = "Em desenvolvimento";
     else if ((routineAbsent || routineReactive) && (visibilityAbsent || visibilityPartial) && trustLow) result = "Frágil";
     else if (routineStrong && visibilityStrong && trustLow) result = "Tensão relevante";
     else if (routineStrong || visibilityStrong || trustHigh) result = "Consistente com atenção";
     else if (routineReactive || visibilityPartial || trustMid) result = "Em desenvolvimento";
-    return { classificacao: result, evidencias: { routineStrong, routineReactive, routineFragile, visibilityStrong, visibilityPartial, trustHigh, trustMid, trustLow, unknown } };
+    return { classificacao: result, evidencias: { routineStrong, routineReactive, routineFragile, visibilityStrong, visibilityPartial, visibilityAccessLimited, trustHigh, trustMid, trustLow, unknown } };
   }
 
   function classifyE3(a) {
@@ -116,12 +120,13 @@
     ).length;
     const explicitContext = norm(a.context || a.tension || a.contradiction);
 
-    // Confiabilidade mede suficiência, coerência e qualidade das evidências,
-    // não a maturidade nem a intensidade das fragilidades operacionais.
+    // Contradição central compromete a interpretação; não escolher uma resposta arbitrariamente.
     if (a.centralContradiction === true ||
         includesAny(explicitContext, ["contradicao central", "contradicao entre respostas"])) {
       return "Baixa";
     }
+
+    // Inconclusão em eixo central ou múltiplas lacunas relevantes pode inviabilizar a leitura.
     if (Object.values(axes).some(x => x === "Inconclusivo") || e2Unknown >= 2) {
       return "Baixa";
     }
@@ -131,12 +136,18 @@
       "apenas alguns pontos",
       "nao temos dados suficientes"
     ]);
+    const accessLimited = includesAny(q18, [
+      "a informacao existe, mas nao tenho acesso",
+      "nao tenho acesso aos indicadores",
+      "outra area acompanha"
+    ]);
+    const q17Unknown = !q17 || includesAny(q17, ["nao sei dizer", "nao sei"]);
     const relevantTension = includesAny(explicitContext, ["tensao"]);
 
-    // Limitação localizada de evidência ou tensão relevante: confiabilidade média.
-    if (relevantTension || limitedVisibility) return "Média";
+    // Limitações localizadas de evidência, acesso ou tensão interpretativa: média.
+    if (relevantTension || limitedVisibility || accessLimited || q17Unknown) return "Média";
 
-    // Eixos em desenvolvimento/frágeis e riscos de concentração, isoladamente,
+    // Fragilidade operacional, concentração ou ausência de rotina formal, isoladamente,
     // não reduzem a confiabilidade quando as evidências são informativas e coerentes.
     return "Alta";
   }
