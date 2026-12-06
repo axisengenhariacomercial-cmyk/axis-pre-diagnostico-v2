@@ -15,7 +15,7 @@ const real002 = classifyE3({
   q22: "Não existe um processo estruturado de desenvolvimento"
 });
 
-assert.equal(real002.classificacao, "Fragilidade relevante",
+assert.equal(real002.classificacao, "Fragilidade de alto impacto",
   "REAL-002: desenvolvimento inexistente deve ser classificado junto da concentração observada.");
 assert.equal(real002.riscoConcentracao, "Elevado",
   "REAL-002: a resposta textual de concentração deve ser reconhecida como concentração relevante.");
