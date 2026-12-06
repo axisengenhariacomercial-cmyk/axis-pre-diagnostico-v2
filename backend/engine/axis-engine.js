@@ -117,7 +117,7 @@
     const developmentSevere = includesAny(q22, ["nao existe um processo estruturado de desenvolvimento"]);
     if (unknown22) return { classificacao: "Inconclusivo", impacto: "Evidência insuficiente", riscoConcentracao: concentrationVeryHigh ? "Alerta de sustentabilidade" : "Indeterminado" };
     if (unknown21) {
-      if (developmentStrong) return { classificacao: "Consistente (evidência parcial)", impacto: "Forte com evidência parcial", riscoConcentracao: "Indeterminado" };
+      if (developmentStrong) return { classificacao: "Forte com evidência parcial", impacto: "Forte com evidência parcial", riscoConcentracao: "Indeterminado" };
       if (developmentSevere) return { classificacao: "Fragilidade (evidência parcial)", impacto: "Fragilidade com evidência parcial", riscoConcentracao: "Indeterminado" };
       if (developmentAdequate || developmentFragile) return { classificacao: "Em desenvolvimento", impacto: "Evidência parcial", riscoConcentracao: "Indeterminado" };
       return { classificacao: "Inconclusivo", impacto: "Evidência insuficiente", riscoConcentracao: "Indeterminado" };
@@ -147,10 +147,11 @@
     const e1Unknown = [a.q11,a.q15,a.q20].filter(unknown).length;
     const e2Unknown = [a.q17,a.q18,a.q19].filter(unknown).length;
     const e3Unknown = [a.q22].filter(unknown).length;
+    const q21Unknown = unknown(a.q21);
     if (e1Unknown >= 2 || e2Unknown >= 2 || e3Unknown >= 1 || centralUnknown >= 3) return "Baixa";
     const limited = includesAny(q18, ["temos essa percepcao, mas nao dados suficientes", "apenas alguns pontos", "nao temos dados suficientes", "a informacao existe, mas nao tenho acesso", "nao tenho acesso aos indicadores", "outra area acompanha"]);
     const tension = includesAny(explicit, ["tensao"]);
-    if (limited || tension || unknown(q17) || unknown(q19)) return "Média";
+    if (limited || tension || unknown(q17) || unknown(q19) || q21Unknown) return "Média";
     return "Alta";
   }
 
@@ -161,7 +162,7 @@
     const highImpact = e3 === "Fragilidade de alto impacto" || e3 === "Fragilidade relevante";
     const severe = vals.filter(x => ["Frágil","Frágil forte","Fragilidade de alto impacto"].includes(x)).length;
     const developing = vals.filter(x => ["Em desenvolvimento","Em desenvolvimento com risco relevante","Consistente com atenção","Forte com atenção","Tensão relevante","Tensão / investigar","Fragilidade relevante"].includes(x)).length;
-    const consistent = vals.filter(x => ["Consistente","Consistente com atenção","Consistente (preliminar)","Forte com atenção"].includes(x)).length;
+    const consistent = vals.filter(x => ["Consistente","Consistente com atenção","Consistente (preliminar)","Forte com atenção","Forte com evidência parcial"].includes(x)).length;
     // DM-06: fragilidade estrutural central e baixa consistência geral.
     if (severe >= 2 && consistent === 0) return "N1";
     // DM-07 a DM-09: fragilidade estrutural de alto impacto impede N4.
