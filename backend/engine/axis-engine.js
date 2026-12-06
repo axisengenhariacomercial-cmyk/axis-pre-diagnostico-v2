@@ -93,7 +93,7 @@
     else if (routineStrong && visibilityStrong && trustHigh) result = "Consistente";
     else if (routineStrong && visibilityStrong && trustMid) result = "Consistente com atenção";
     else if (routineStrong && visibilityPartial && trustHigh) result = "Consistente com atenção";
-    else if (routineStrong && visibilityPartial && trustMid) result = "Em desenvolvimento";
+    else if (routineStrong && visibilityPartial && (trustMid || includesAny(q19, ["confio parcialmente"]))) result = "Em desenvolvimento";
     else if (visibilityAccessLimited && (routineStrong || routineFragile || routineReactive) && (trustHigh || trustMid)) result = "Em desenvolvimento";
     else if (routineFragile && visibilityPartial && trustHigh) result = "Em desenvolvimento";
     else if (routineReactive && visibilityPartial && trustMid) result = "Em desenvolvimento";
