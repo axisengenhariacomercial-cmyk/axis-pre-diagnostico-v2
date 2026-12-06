@@ -70,5 +70,24 @@ assert.equal(real019.axes.e3.classificacao, "Frágil",
   "REAL-019: Eixo 3 deve reproduzir a Matriz de Interpretação.");
 assert.equal(real019.maturity, "N2",
   "REAL-019: maturidade deve reproduzir a Matriz de Interpretação.");
+assert.equal(real019.reliability, "Média",
+  "REAL-019: limitação explícita de evidência em Q18 deve manter confiabilidade Média.");
+
+const real018 = require("./axis-engine.js").evaluate({
+  q11: "Sim, mas ainda existem algumas inconsistências",
+  q15: "Existe um processo definido, com próximos contatos e prazos estabelecidos",
+  q20: "Sim, e é seguida pela equipe",
+  q16: "Faturamento / vendas, Número de oportunidades, Taxa de conversão, Ticket médio, Ciclo de vendas, Pipeline/negócios em andamento, Atividades comerciais/Reuniões, Churn/cancelamento, CAC/custo de aquisição",
+  q17: "São acompanhados regularmente, mas sem uma rotina definida",
+  q18: "Sim, com base em dados",
+  q19: "Confio totalmente",
+  q21: "Muito concentrado, a maior parte do resultado depende de um ou poucos vendedores",
+  q22: "Não existe um processo estruturado de desenvolvimento"
+});
+
+assert.equal(real018.maturity, "N2",
+  "REAL-018: maturidade permanece N2.");
+assert.equal(real018.reliability, "Alta",
+  "REAL-018: fragilidades operacionais e concentração não reduzem confiabilidade quando as evidências são informativas e coerentes.");
 
 console.log("Testes iniciais do motor AXIS: concluídos.");
