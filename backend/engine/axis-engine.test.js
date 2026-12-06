@@ -15,9 +15,9 @@ const real002 = classifyE3({
   q22: "Não existe um processo estruturado de desenvolvimento"
 });
 
-assert.equal(real002.classificacao, "Em desenvolvimento",
+assert.equal(real002.classificacao, "Fragilidade relevante",
   "REAL-002: desenvolvimento inexistente deve ser classificado junto da concentração observada.");
-assert.equal(real002.riscoConcentracao, "Atenção",
+assert.equal(real002.riscoConcentracao, "Elevado",
   "REAL-002: a resposta textual de concentração deve ser reconhecida como concentração relevante.");
 
 const real003 = classifyE3({
@@ -66,7 +66,7 @@ assert.equal(real019.axes.e1.classificacao, "Em desenvolvimento",
   "REAL-019: Eixo 1 deve reproduzir a Matriz de Interpretação.");
 assert.equal(real019.axes.e2.classificacao, "Em desenvolvimento",
   "REAL-019: Eixo 2 deve reproduzir a Matriz de Interpretação.");
-assert.equal(real019.axes.e3.classificacao, "Frágil",
+assert.equal(real019.axes.e3.classificacao, "Fragilidade de alto impacto",
   "REAL-019: Eixo 3 deve reproduzir a Matriz de Interpretação.");
 assert.equal(real019.maturity, "N2",
   "REAL-019: maturidade deve reproduzir a Matriz de Interpretação.");
