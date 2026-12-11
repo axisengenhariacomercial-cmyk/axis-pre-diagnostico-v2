@@ -39,7 +39,7 @@ Retorne somente JSON válido, sem Markdown, explicações ou comentários, neste
 {
   "case_id": "copiar exatamente da entrada",
   "company": "copiar exatamente da entrada",
-  "fixed_results": "copiar exatamente o objeto recebido, sem qualquer alteração",
+  "fixed_results": { "instrução": "copiar o objeto recebido integralmente, preservando todos os valores" },
   "translated_text": {
     "executive_summary": "tradução executiva fiel",
     "operation_analysis": "tradução executiva fiel",
