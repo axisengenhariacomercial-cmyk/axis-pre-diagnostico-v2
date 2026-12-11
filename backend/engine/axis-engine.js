@@ -92,8 +92,11 @@
     const noIndicators = includesAny(q16, ["nao acompanhamos indicadores comerciais"]);
     let result = "Inconclusivo";
     if (unknown >= 2) result = "Inconclusivo";
-    else if (visibilityPartial && !routineStrong && !visibilityStrong) result = "Inconclusivo";
+    // Regra específica da Matriz: acompanhamento reativo + visibilidade parcial + confiança parcial.
+    // Deve prevalecer sobre a regra genérica de inconclusividade por visibilidade parcial.
+    else if (routineReactive && visibilityPartial && trustMid) result = "Em desenvolvimento";
     else if (routineAbsent && visibilityAbsent && (noIndicators || trustLow)) result = "Frágil";
+    else if (visibilityPartial && !routineStrong && !visibilityStrong) result = "Inconclusivo";
     else if (routineStrong && visibilityStrong && trustHigh) result = "Consistente";
     else if (routineStrong && visibilityStrong && trustMid) result = "Consistente com atenção";
     else if (routineStrong && visibilityPartial && trustHigh) result = "Consistente com atenção";
