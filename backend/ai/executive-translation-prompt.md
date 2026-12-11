@@ -35,11 +35,11 @@ Você receberá um objeto JSON com:
 - `source_text`: blocos de texto aprovados pelo motor/regras AXIS que podem receber tradução executiva.
 
 ## Saída
-Retorne somente JSON válido, sem Markdown, explicações ou comentários, neste formato:
+Retorne somente JSON válido, sem Markdown, explicações ou comentários, neste formato. No campo `fixed_results`, substitua o objeto vazio do exemplo pelo objeto recebido, copiando-o integralmente e sem alterar nenhum valor:
 {
   "case_id": "copiar exatamente da entrada",
   "company": "copiar exatamente da entrada",
-  "fixed_results": { "instrução": "copiar o objeto recebido integralmente, preservando todos os valores" },
+  "fixed_results": {},
   "translated_text": {
     "executive_summary": "tradução executiva fiel",
     "operation_analysis": "tradução executiva fiel",
