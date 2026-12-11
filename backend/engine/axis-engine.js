@@ -181,7 +181,7 @@
     const severeCount = vals.filter(x => x === "Frágil forte").length;
     const fragileCount = vals.filter(x => x === "Frágil").length;
     const developingCount = vals.filter(x => x === "Em desenvolvimento").length;
-    if (severeCount >= 1 || fragileCount + developingCount >= 2 || e2 === "Frágil") return "N2";
+    if (axes.e3.impactoConfirmado === true || severeCount >= 1 || fragileCount + developingCount >= 2 || e2 === "Frágil") return "N2";
 
     const consistentCount = vals.filter(x =>
       ["Consistente", "Consistente com atenção"].includes(x)
