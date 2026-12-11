@@ -174,6 +174,8 @@
     if (highImpact) return "N2";
     // DM-05: desenvolvimento/fragilidade relevante em dois ou mais eixos.
     if (developing >= 2 || severe >= 1) return "N2";
+    // DM-29: fragilidade isolada em E3, com impacto ainda não comprovado, mantém N3 quando os demais eixos preservam consistência.
+    if (e3 === "Fragilidade relevante" && !highImpact && developing === 0 && consistent >= 2) return "N3";
     // DM-04: base consistente com desenvolvimento localizado em um eixo.
     if (developing === 1 && consistent >= 2) return "N3";
     // DM-01 a DM-03: três eixos consistentes, sem fragilidade estrutural de alto impacto.
