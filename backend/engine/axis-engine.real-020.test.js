@@ -21,6 +21,6 @@ assert.equal(result.axes.e1.classificacao, "Frágil");
 assert.equal(result.axes.e2.classificacao, "Frágil");
 assert.equal(result.axes.e3.classificacao, "Em desenvolvimento");
 assert.equal(result.reliability, "Média");
-assert.equal(result.maturity, "N2");
+assert.equal(result.maturity, "N1"); // DM-06: dois eixos frágeis e nenhum eixo consistente.
 
 console.log("REAL-020 — homologação do motor AXIS V2: aprovada.");
