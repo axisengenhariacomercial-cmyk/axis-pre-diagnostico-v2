@@ -2,6 +2,14 @@ name = "axis-pre-diagnostico-bridge"
 main = "src/index.js"
 compatibility_date = "2026-12-04"
 
+[[durable_objects.bindings]]
+name = "SUBMISSION_LOCK"
+class_name = "SubmissionLock"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SubmissionLock"]
+
 [vars]
 GOOGLE_SHEETS_SPREADSHEET_ID = "1mu7aznvuIgkGLN7AWt7DXBiwPG0fMO_XXneuBwTpT-A"
 GOOGLE_SHEETS_GID = "1488469812"
