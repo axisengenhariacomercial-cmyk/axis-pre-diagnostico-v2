@@ -27,7 +27,17 @@ jobs:
       - name: Instalar dependências do PDF
         run: pip install -r backend/reports/requirements.txt
       - name: Executar testes Node.js
-        run: npm test
+        run: |
+          node backend/engine/axis-engine.test.js
+          node backend/engine/axis-engine.real-020.test.js
+          node api/lib/sheets-mapping.test.js
+          node backend/ai/translation-contract.test.js
+          node backend/pipeline/sheets-row-adapter.test.js
+          node backend/pipeline/report-payload.test.js
+          node backend/pipeline/processing-state.test.js
+          node backend/pipeline/processing-lock-client.test.js
+          node backend/pipeline/google-sheets-client.test.js
+          node backend/pipeline/process-pending-submissions.test.js
       - name: Testar bloqueio atômico do Worker
         run: node worker/src/submission-lock.test.cjs
       - name: Testar controle autenticado de processamento
