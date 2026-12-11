@@ -15,8 +15,8 @@ const real002 = classifyE3({
   q22: "Não existe um processo estruturado de desenvolvimento"
 });
 
-assert.equal(real002.classificacao, "Fragilidade de alto impacto",
-  "REAL-002: desenvolvimento inexistente deve ser classificado junto da concentração observada.");
+assert.equal(real002.classificacao, "Fragilidade relevante",
+  "REAL-002: concentração e desenvolvimento inexistente indicam risco relevante, não impacto comprovado.");
 assert.equal(real002.riscoConcentracao, "Elevado",
   "REAL-002: a resposta textual de concentração deve ser reconhecida como concentração relevante.");
 
@@ -66,7 +66,7 @@ assert.equal(real019.axes.e1.classificacao, "Em desenvolvimento",
   "REAL-019: Eixo 1 deve reproduzir a Matriz de Interpretação.");
 assert.equal(real019.axes.e2.classificacao, "Em desenvolvimento",
   "REAL-019: Eixo 2 deve reproduzir a Matriz de Interpretação.");
-assert.equal(real019.axes.e3.classificacao, "Fragilidade de alto impacto",
+assert.equal(real019.axes.e3.classificacao, "Fragilidade relevante",
   "REAL-019: Eixo 3 deve reproduzir a Matriz de Interpretação.");
 assert.equal(real019.maturity, "N2",
   "REAL-019: maturidade deve reproduzir a Matriz de Interpretação.");
@@ -85,8 +85,25 @@ const real018 = require("./axis-engine.js").evaluate({
   q22: "Não existe um processo estruturado de desenvolvimento"
 });
 
-assert.equal(real018.maturity, "N2",
-  "REAL-018: maturidade permanece N2.");
+assert.equal(real018.maturity, "N3",
+  "REAL-018: fragilidade isolada em E3 sem impacto comprovado permanece N3.");
+assert.equal(real018.axes.e3.impactoConfirmado, false,
+  "REAL-018: o pré-diagnóstico não presume impacto estrutural comprovado.");
+
+const real018ImpactConfirmed = evaluate({
+  q11: "Sim, mas ainda existem algumas inconsistências",
+  q15: "Existe um processo definido, com próximos contatos e prazos estabelecidos",
+  q20: "Sim, e é seguida pela equipe",
+  q17: "São acompanhados regularmente, mas sem uma rotina definida",
+  q18: "Sim, com base em dados",
+  q19: "Confio totalmente",
+  q21: "Muito concentrado, a maior parte do resultado depende de um ou poucos vendedores",
+  q22: "Não existe um processo estruturado de desenvolvimento",
+  e3ImpactConfirmed: true
+});
+assert.equal(real018ImpactConfirmed.maturity, "N2",
+  "DM-30: impacto estrutural comprovado em E3 isolado reduz maturidade para N2.");
+assert.equal(real018ImpactConfirmed.axes.e3.impacto, "Impacto estrutural comprovado");
 assert.equal(real018.reliability, "Alta",
   "REAL-018: fragilidades operacionais e concentração não reduzem confiabilidade quando as evidências são informativas e coerentes.");
 
