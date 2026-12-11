@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - testes-motor-iniciais
+      - homologacao/real-020-pipeline
   pull_request:
     branches:
       - main
