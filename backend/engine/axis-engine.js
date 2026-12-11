@@ -164,31 +164,35 @@
     return "Alta";
   }
 
-  function classifyMaturity(axes) {
+  function classifyMaturity(axes, reliabilityLevel) {
     const e1 = axes.e1.classificacao, e2 = axes.e2.classificacao, e3 = axes.e3.classificacao;
-    const vals = [e1,e2,e3];
-    if (e2 === "Inconclusivo" || vals.filter(x => x === "Inconclusivo").length >= 2) return "Inconclusiva";
-    const highImpact = axes.e3.impactoConfirmado === true || axes.e3.impacto === "Impacto estrutural comprovado";
-    const severe = vals.filter(x => ["Frágil","Frágil forte","Fragilidade de alto impacto"].includes(x)).length;
-    const developing = vals.filter(x => ["Em desenvolvimento","Em desenvolvimento com risco relevante","Tensão relevante","Tensão / investigar"].includes(x)).length;
-    const consistent = vals.filter(x => ["Consistente","Consistente com atenção","Consistente (preliminar)","Forte com atenção","Forte com evidência parcial"].includes(x)).length;
-    // N1: aplicar a combinação restrita definida na aba MATURIDADE AXIS.
-    // Dois eixos "Frágil" não bastam; E1 precisa ser "Frágil forte".
+    const vals = [e1, e2, e3];
+    const inconclusive = vals.some(x => ["Inconclusivo", "Desconhecido"].includes(x));
+
+    // Regra de evidência: não atribuir nível quando um eixo central é inconclusivo
+    // ou quando a confiabilidade global foi classificada como baixa.
+    if (inconclusive || reliabilityLevel === "Baixa") return "Inconclusiva";
+
+    // Ordem e condições reproduzem a regra da aba EXECUÇÃO MOTOR da matriz oficial.
     if (e1 === "Frágil forte" &&
-        ["Frágil","Frágil forte"].includes(e2) &&
-        ["Frágil","Frágil forte","Em desenvolvimento"].includes(e3)) return "N1";
-    // DM-29: fragilidade isolada com impacto potencial, ainda não comprovado, não rebaixa automaticamente.
-    // DM-30: somente evidência explícita de impacto estrutural comprovado permite rebaixamento por E3 isolado.
-    if (highImpact) return "N2";
-    // DM-05: desenvolvimento/fragilidade relevante em dois ou mais eixos.
-    if (developing >= 2 || severe >= 1) return "N2";
-    // DM-29: fragilidade isolada em E3, com impacto ainda não comprovado, mantém N3 quando os demais eixos preservam consistência.
-    if (e3 === "Fragilidade relevante" && !highImpact && developing === 0 && consistent >= 2) return "N3";
-    // DM-04: base consistente com desenvolvimento localizado em um eixo.
-    if (developing === 1 && consistent >= 2) return "N3";
-    // DM-01 a DM-03: três eixos consistentes, sem fragilidade estrutural de alto impacto.
-    if (consistent === 3 && e2 === "Consistente" && !highImpact) return "N4";
-    return "N2";
+        ["Frágil", "Frágil forte"].includes(e2) &&
+        ["Frágil", "Frágil forte", "Em desenvolvimento"].includes(e3)) return "N1";
+
+    const severeCount = vals.filter(x => x === "Frágil forte").length;
+    const fragileCount = vals.filter(x => x === "Frágil").length;
+    const developingCount = vals.filter(x => x === "Em desenvolvimento").length;
+    if (severeCount >= 1 || fragileCount + developingCount >= 2 || e2 === "Frágil") return "N2";
+
+    const consistentCount = vals.filter(x =>
+      ["Consistente", "Consistente com atenção"].includes(x)
+    ).length;
+    if (consistentCount === 3) return "N4";
+    if (
+      consistentCount === 2 &&
+      fragileCount + developingCount === 1
+    ) return "N3";
+
+    return "Inconclusiva";
   }
 
   function evaluate(input) {
@@ -200,11 +204,11 @@
     };
     const maturity = classifyMaturity(axes);
     return {
-      engineVersion: "0.3.0",
+      engineVersion: "0.3.1",
       maturity,
       maturityLabel: ({N1:"Estruturação",N2:"Em desenvolvimento",N3:"Estruturada",N4:"Estrutura avançada",Inconclusiva:"Inconclusiva"})[maturity],
       axes,
-      reliability: reliability(a, {e1:axes.e1.classificacao,e2:axes.e2.classificacao,e3:axes.e3.classificacao}),
+      reliability: reliabilityLevel,
       safeguards: [
         "Performance, faturamento e atingimento de metas não alteram a maturidade estrutural.",
         "Q21 isolada não reduz maturidade; concentração é analisada em conjunto com Q22.",
