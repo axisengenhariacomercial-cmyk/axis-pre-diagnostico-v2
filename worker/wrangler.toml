@@ -1,4 +1,4 @@
-name = "axis-pre-diagnostico-bridge"
+name = "axis-pre-diagnostico-api"
 main = "src/index.js"
 compatibility_date = "2026-12-04"
 
