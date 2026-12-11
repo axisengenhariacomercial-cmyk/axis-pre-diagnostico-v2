@@ -2,7 +2,7 @@
 const crypto = require("node:crypto");
 
 function base64url(value) {
-  return Buffer.from(value).toString("base64").replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+  return Buffer.from(value).toString("base64").replace(/=/g, "").split("+").join("-").split("/").join("_");
 }
 
 function createGoogleSheetsClient({ serviceAccountJson, spreadsheetId, gid, fetchImpl = globalThis.fetch }) {
