@@ -20,5 +20,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Executar testes
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependências do PDF
+        run: pip install -r backend/reports/requirements.txt
+      - name: Executar testes Node.js
         run: npm test
+      - name: Testar integração motor → PDF
+        run: node backend/pipeline/render-report.test.js
+      - name: Testar PDF de três páginas
+        run: python -m unittest discover -s backend/reports -p "test_*.py"
