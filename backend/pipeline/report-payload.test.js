@@ -15,7 +15,7 @@ const row = [
 ];
 const report = buildReportPayload(row);
 assert.equal(report.id, "8205ebf1-5aa2-4ce6-a702-e4074f04790d");
-assert.equal(report.maturity, "N1 — Estruturação");
+assert.equal(report.maturity, "N2 — Em desenvolvimento");
 assert.equal(report.reliability, "Média");
 assert.equal(report.axes.length, 3);
 assert.equal(report.report_status, "DRAFT_REQUIRES_EDITORIAL_REVIEW");
