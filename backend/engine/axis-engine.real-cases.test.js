@@ -90,6 +90,7 @@ for (const item of cases) {
   const actual = [
     result.axes.e1.classificacao,
     result.axes.e2.classificacao,
+    result.axes.e3.classificacao,
     result.maturity,
     result.reliability
   ];
