@@ -28,6 +28,8 @@ jobs:
         run: pip install -r backend/reports/requirements.txt
       - name: Executar testes Node.js
         run: npm test
+      - name: Testar bloqueio atômico do Worker
+        run: node worker/src/submission-lock.test.cjs
       - name: Testar integração motor → PDF
         run: node backend/pipeline/render-report.test.js
       - name: Testar PDF de três páginas
