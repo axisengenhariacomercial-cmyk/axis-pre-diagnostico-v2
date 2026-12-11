@@ -14,11 +14,13 @@ Plataforma digital de Pré-Diagnóstico Comercial AXIS. A V1 permanece intacta.
 2. O Cloudflare Worker valida e registra as respostas na planilha Google Sheets existente.
 3. GitHub Actions consulta periodicamente novas respostas.
 4. O motor determinístico calcula a maturidade e classifica os eixos.
-5. A API da OpenAI interpreta exclusivamente as evidências e resultados calculados.
+5. A camada de Tradução Executiva da IA reescreve somente os textos de origem aprovados, sem interpretar nem alterar resultados.
 6. GitHub Actions gera o PDF e aciona o envio por e-mail.
 
 ## Guardrails
-- A IA não recalcula maturidade nem inventa evidências.
+- A IA atua exclusivamente como Tradução Executiva: melhora a redação, sem interpretar, inferir, recomendar ou inventar conteúdo.
+- Classificações, maturidade, confiabilidade e demais resultados do motor são imutáveis e inseridos diretamente pelo sistema no relatório.
+- A validação estrutural da resposta da IA não comprova fidelidade semântica; os cinco casos reais devem ser homologados por comparação antes da liberação.
 - Ausência de informação não é automaticamente fragilidade.
 - O motor é determinístico e separado da interpretação textual.
 - Segredos Google/OpenAI/e-mail ficam em secrets, nunca no frontend ou no repositório.
