@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { processSheetRow } = require("./sheets-row-adapter");
 
 // REAL-020 — linha A:AE transcrita da submissão técnica da homologação.
-// O resultado esperado abaixo é o cálculo efetivo do motor 0.3.0,
+// O resultado esperado abaixo é o cálculo efetivo do motor 0.3.1,
 // não a classificação histórica/legada que aparece em outras colunas da planilha.
 const row = [
   "AXIS TESTE DE INTEGRAÇÃO", "AXIS TESTE DE INTEGRAÇÃO", "", "", "", "", "", "", "",
