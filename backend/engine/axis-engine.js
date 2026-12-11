@@ -50,7 +50,7 @@
     let result = "Inconclusivo";
     // Regras específicas E1-01 a E1-15 prevalecem sobre agrupamentos gerais.
     if (key === "Forte|Forte|Forte") result = "Consistente";
-    else if (strong === 2 && attention === 1) result = "Forte com atenção";
+    else if (strong === 2 && attention === 1) result = "Consistente com atenção";
     else if (severe === 3) result = "Frágil forte";
     else if (weak >= 2) result = "Frágil";
     else if (severe === 1 && strong === 2) result = "Tensão / investigar";
@@ -87,11 +87,12 @@
     const visibilityAccessLimited = includesAny(q18, ["a informacao existe, mas nao tenho acesso", "a informação existe, mas não tenho acesso", "nao tenho acesso aos indicadores", "não tenho acesso aos indicadores", "outra area acompanha", "outra área acompanha"]);
     const visibilityAbsent = includesAny(q18, ["nao conseguimos identificar com clareza"]);
     const trustHigh = includesAny(q19, ["4 - confio","5 - confio","4 — boa","5 — confio totalmente"]) || /^([45])\b/.test(q19);
-    const trustLow = includesAny(q19, ["1 - nao confio","2 - confio pouco"]) || /^([12])\b/.test(q19);
+    const trustLow = includesAny(q19, ["1 - nao confio","2 - confio pouco","nao confio","confio pouco"]) || /^([12])\b/.test(q19);
     const trustMid = includesAny(q19, ["3 - confio","3 — confio","confio parcialmente"]) || /^3\b/.test(q19);
     const noIndicators = includesAny(q16, ["nao acompanhamos indicadores comerciais"]);
     let result = "Inconclusivo";
     if (unknown >= 2) result = "Inconclusivo";
+    else if (visibilityPartial && !routineStrong && !visibilityStrong) result = "Inconclusivo";
     else if (routineAbsent && visibilityAbsent && (noIndicators || trustLow)) result = "Frágil";
     else if (routineStrong && visibilityStrong && trustHigh) result = "Consistente";
     else if (routineStrong && visibilityStrong && trustMid) result = "Consistente com atenção";
@@ -100,7 +101,7 @@
     else if (visibilityAccessLimited && (routineStrong || routineFragile || routineReactive) && (trustHigh || trustMid)) result = "Em desenvolvimento";
     else if (routineFragile && visibilityPartial && trustHigh) result = "Em desenvolvimento";
     else if (routineReactive && visibilityPartial && trustMid) result = "Em desenvolvimento";
-    else if ((routineAbsent || routineReactive) && (visibilityAbsent || visibilityPartial) && trustLow) result = "Frágil";
+    else if ((routineAbsent || routineReactive) && visibilityAbsent && trustLow) result = "Frágil";
     else if (routineStrong && visibilityStrong && trustLow) result = "Tensão relevante";
     else if (routineStrong || visibilityStrong || trustHigh) result = "Consistente com atenção";
     else if (routineReactive || visibilityPartial || trustMid) result = "Em desenvolvimento";
@@ -122,7 +123,7 @@
     if (unknown22) return { classificacao: "Inconclusivo", impacto: "Evidência insuficiente", riscoConcentracao: concentrationVeryHigh ? "Alerta de sustentabilidade" : "Indeterminado" };
     if (unknown21) {
       if (developmentStrong) return { classificacao: "Forte com evidência parcial", impacto: "Forte com evidência parcial", riscoConcentracao: "Indeterminado" };
-      if (developmentSevere) return { classificacao: "Fragilidade (evidência parcial)", impacto: "Fragilidade com evidência parcial", riscoConcentracao: "Indeterminado" };
+      if (developmentSevere) return { classificacao: "Inconclusivo", impacto: "Evidência parcial — ausência de desenvolvimento estruturado declarada", riscoConcentracao: "Indeterminado" };
       if (developmentAdequate || developmentFragile) return { classificacao: "Em desenvolvimento", impacto: "Evidência parcial", riscoConcentracao: "Indeterminado" };
       return { classificacao: "Inconclusivo", impacto: "Evidência insuficiente", riscoConcentracao: "Indeterminado" };
     }
@@ -134,7 +135,7 @@
     }
     if (developmentFragile) {
       if (concentrationVeryHigh) return { classificacao: "Fragilidade relevante", impacto: a.e3ImpactConfirmed === true ? "Impacto estrutural comprovado" : "Impacto potencial — requer validação", impactoConfirmado: a.e3ImpactConfirmed === true, riscoConcentracao: "Elevado" };
-      if (concentrationHigh) return { classificacao: "Fragilidade relevante", impacto: "Fragilidade relevante", riscoConcentracao: "Atenção" };
+      if (concentrationHigh) return { classificacao: "Em desenvolvimento", impacto: "Em desenvolvimento", riscoConcentracao: "Atenção" };
       return { classificacao: "Em desenvolvimento", impacto: "Em desenvolvimento", riscoConcentracao: "Não determinado" };
     }
     return { classificacao: "Inconclusivo", impacto: "Evidência insuficiente", riscoConcentracao: concentrationVeryHigh ? "Alerta de sustentabilidade" : "Indeterminado" };
@@ -147,6 +148,7 @@
     const centralUnknown = [a.q11,a.q15,a.q20,a.q17,a.q18,a.q19,q22].filter(unknown).length;
     const explicit = norm([a.context,a.tension,a.contradiction].filter(Boolean).join(" "));
     if (a.centralContradiction === true || includesAny(explicit, ["contradicao central","contradicao entre respostas"])) return "Baixa";
+    if (axes && axes.e2 === "Inconclusivo") return "Baixa";
     if (a.contradictionAxis === "e2" && a.centralContradiction) return "Baixa";
     const e1Unknown = [a.q11,a.q15,a.q20].filter(unknown).length;
     const e2Unknown = [a.q17,a.q18,a.q19].filter(unknown).length;
@@ -155,7 +157,7 @@
     if (e1Unknown >= 2 || e2Unknown >= 2 || e3Unknown >= 1 || centralUnknown >= 3) return "Baixa";
     const limited = includesAny(q18, ["temos essa percepcao, mas nao dados suficientes", "apenas alguns pontos", "nao temos dados suficientes", "a informacao existe, mas nao tenho acesso", "nao tenho acesso aos indicadores", "outra area acompanha"]);
     const tension = includesAny(explicit, ["tensao"]);
-    if (limited || tension || unknown(q17) || unknown(q19) || q21Unknown) return "Média";
+    if (limited || tension || unknown(q17) || unknown(q19) || q21Unknown || includesAny(q19, ["nao confio","confio pouco"])) return "Média";
     return "Alta";
   }
 
