@@ -1,6 +1,6 @@
 "use strict";
 const assert = require("node:assert/strict");
-const { SubmissionLock } = require("./submission-lock.js");
+
 
 function makeContext() {
   const values = new Map();
@@ -9,7 +9,7 @@ function makeContext() {
 async function call(lock, body) {
   return lock.fetch(new Request("https://lock.internal/", { method: "POST", body: JSON.stringify(body) }));
 }
-(async () => {
+(async () => {\n  const { SubmissionLock } = await import("./submission-lock.mjs");
   const lock = new SubmissionLock(makeContext());
   const claims = await Promise.all(Array.from({ length: 20 }, () => call(lock, { action: "claim" })));
   const results = await Promise.all(claims.map(r => r.json()));
