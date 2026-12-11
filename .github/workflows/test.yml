@@ -26,18 +26,26 @@ jobs:
           python-version: "3.12"
       - name: Instalar dependências do PDF
         run: pip install -r backend/reports/requirements.txt
-      - name: Executar testes Node.js
-        run: |
-          node backend/engine/axis-engine.test.js
-          node backend/engine/axis-engine.real-020.test.js
-          node api/lib/sheets-mapping.test.js
-          node backend/ai/translation-contract.test.js
-          node backend/pipeline/sheets-row-adapter.test.js
-          node backend/pipeline/report-payload.test.js
-          node backend/pipeline/processing-state.test.js
-          node backend/pipeline/processing-lock-client.test.js
-          node backend/pipeline/google-sheets-client.test.js
-          node backend/pipeline/process-pending-submissions.test.js
+      - name: Teste — Motor AXIS
+        run: node backend/engine/axis-engine.test.js
+      - name: Teste — Motor REAL-020
+        run: node backend/engine/axis-engine.real-020.test.js
+      - name: Teste — Mapeamento Sheets
+        run: node api/lib/sheets-mapping.test.js
+      - name: Teste — Contrato de tradução
+        run: node backend/ai/translation-contract.test.js
+      - name: Teste — Adaptador de linha Sheets
+        run: node backend/pipeline/sheets-row-adapter.test.js
+      - name: Teste — Payload de relatório
+        run: node backend/pipeline/report-payload.test.js
+      - name: Teste — Estado de processamento
+        run: node backend/pipeline/processing-state.test.js
+      - name: Teste — Cliente de controle durável
+        run: node backend/pipeline/processing-lock-client.test.js
+      - name: Teste — Cliente Google Sheets
+        run: node backend/pipeline/google-sheets-client.test.js
+      - name: Teste — Orquestrador de submissões
+        run: node backend/pipeline/process-pending-submissions.test.js
       - name: Testar bloqueio atômico do Worker
         run: node worker/src/submission-lock.test.cjs
       - name: Testar controle autenticado de processamento
