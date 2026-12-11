@@ -172,8 +172,11 @@
     const severe = vals.filter(x => ["Frágil","Frágil forte","Fragilidade de alto impacto"].includes(x)).length;
     const developing = vals.filter(x => ["Em desenvolvimento","Em desenvolvimento com risco relevante","Tensão relevante","Tensão / investigar"].includes(x)).length;
     const consistent = vals.filter(x => ["Consistente","Consistente com atenção","Consistente (preliminar)","Forte com atenção","Forte com evidência parcial"].includes(x)).length;
-    // DM-06: fragilidade estrutural central e baixa consistência geral.
-    if (severe >= 2 && consistent === 0) return "N1";
+    // N1: aplicar a combinação restrita definida na aba MATURIDADE AXIS.
+    // Dois eixos "Frágil" não bastam; E1 precisa ser "Frágil forte".
+    if (e1 === "Frágil forte" &&
+        ["Frágil","Frágil forte"].includes(e2) &&
+        ["Frágil","Frágil forte","Em desenvolvimento"].includes(e3)) return "N1";
     // DM-29: fragilidade isolada com impacto potencial, ainda não comprovado, não rebaixa automaticamente.
     // DM-30: somente evidência explícita de impacto estrutural comprovado permite rebaixamento por E3 isolado.
     if (highImpact) return "N2";
