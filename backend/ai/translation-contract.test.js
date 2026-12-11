@@ -10,7 +10,7 @@ const source = {
 };
 const translatedText = Object.fromEntries(TEXT_FIELDS.map(k => [k, "Texto reescrito fielmente."]));
 const good = { case_id: source.case_id, company: source.company, fixed_results: source.fixed_results, translated_text: translatedText };
-assert.equal(validateTranslation(source, good).valid, true);
+assert.equal(validateTranslation(source, good).valid, true);\nconst reordered = { ...good, fixed_results: { reliability: "Média", axes: { e3: "Fragilidade relevante", e2: "Frágil", e1: "Em desenvolvimento" }, maturity: "N2" } };\nassert.equal(validateTranslation(source, reordered).valid, true);
 
 const changed = { ...good, fixed_results: { ...source.fixed_results, maturity: "N3" } };
 assert.equal(validateTranslation(source, changed).valid, false);
