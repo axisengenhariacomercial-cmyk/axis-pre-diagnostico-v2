@@ -18,7 +18,7 @@ const row = [
   "8205ebf1-5aa2-4ce6-a702-e4074f04790d"
 ];
 const result = processSheetRow(row);
-assert.equal(result.case_id, "8205ebf1-5aa2-4ce6-a702-e4074f04790d");
+assert.equal(result.submission_id, "8205ebf1-5aa2-4ce6-a702-e4074f04790d");
 assert.equal(result.company, "AXIS TESTE DE INTEGRAÇÃO");
 assert.equal(result.fixed_results.axes.e1, "Frágil");
 assert.equal(result.fixed_results.axes.e2, "Frágil");
