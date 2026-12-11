@@ -74,7 +74,7 @@ def make_pdf(case, output_dir):
     story += [
         p("AXIS", "AXBrand3"), p("ENGENHARIA COMERCIAL · INTELIGÊNCIA DE OPERAÇÕES", "AXKicker3"),
         Spacer(1, 7*mm), p("PRÉ-DIAGNÓSTICO DA OPERAÇÃO COMERCIAL", "AXTitle3"),
-        p(f"{case['company']} · Referência {case['id']} · Respondido em {case.get('date') or 'não informado'}", "AXSmall3"),
+        p(f"{case['company']} · Respondido em {case.get('date') or 'não informado'}", "AXSmall3"),
         p("LEITURA EXECUTIVA", "AXSubTitle3"), p(case["executive"])
     ]
     summary = [
