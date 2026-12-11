@@ -24,13 +24,16 @@
 - Service Account Google e chaves OpenAI/e-mail ficam somente em secrets.
 - Nunca expor credenciais no JavaScript do navegador.
 - CORS não substitui autenticação nem proteção antiabuso; ativar Turnstile e rate limiting antes de divulgação pública.
+- O endpoint interno `/internal/processing` exige `Authorization: Bearer` com `PROCESSING_CONTROL_TOKEN`; aceita somente consulta e transições de estado, nunca reivindicação de token. O segredo deve existir no Cloudflare Worker e no GitHub Actions, sem ser versionado.
+- O endpoint interno não é chamado pelo navegador e não deve ser exposto no frontend.
 - Worker não contém nem executa o motor, a chamada OpenAI ou envio de relatório.
 - GitHub Actions consulta a planilha por agendamento; não existe gatilho nativo instantâneo de nova linha do Sheets para Actions nesta arquitetura.
 
 ## Estado / pendências
-- Worker criado, mas ainda não publicado/configurado no Cloudflare.
+- Worker e controle autenticado de processamento implementados na branch de homologação; publicação/configuração no Cloudflare não confirmada.
+- O segredo `PROCESSING_CONTROL_TOKEN` ainda precisa ser configurado no Cloudflare e no GitHub Actions antes da integração server-to-server.
 - URL do Worker ainda não configurada em frontend/config.js.
 - GID e cabeçalhos devem ser confirmados na planilha viva antes da primeira gravação.
 - GitHub Pages workflow será configurado nesta branch de testes.
-- Integração de leitura agendada, motor em pipeline, OpenAI, PDF e e-mail permanecem etapas seguintes.
+- Integração de leitura agendada da planilha, orquestração do motor/OpenAI/PDF e e-mail permanecem etapas seguintes; não existe workflow de processamento agendado nesta branch.
 - Não substituir o Typeform nem mesclar na main até validação ponta a ponta.
