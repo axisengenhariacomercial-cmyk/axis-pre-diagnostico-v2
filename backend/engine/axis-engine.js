@@ -214,7 +214,8 @@
       e2: classifyE2(a),
       e3: classifyE3(a)
     };
-    const maturity = classifyMaturity(axes);
+    const reliabilityLevel = reliability(a, { e2: axes.e2.classificacao });
+    const maturity = classifyMaturity(axes, reliabilityLevel);
     return {
       engineVersion: "0.3.1",
       maturity,
