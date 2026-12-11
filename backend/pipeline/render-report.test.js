@@ -21,7 +21,7 @@ const row = [
 const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "axis-pdf-test-"));
 try {
   const result = renderReportFromSheetRow(row, { outputDir });
-  assert.equal(result.payload.maturity, "N1 — Estruturação");
+  assert.equal(result.payload.maturity, "N2 — Em desenvolvimento");
   assert.equal(result.payload.report_status, "DRAFT_REQUIRES_EDITORIAL_REVIEW");
   assert.ok(fs.existsSync(result.path));
   assert.equal(fs.readFileSync(result.path).subarray(0, 5).toString("ascii"), "%PDF-");
