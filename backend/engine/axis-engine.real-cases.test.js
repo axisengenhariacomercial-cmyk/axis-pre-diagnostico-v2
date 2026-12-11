@@ -21,7 +21,7 @@ const cases = [
       q21: "Muito concentrado, a maior parte do resultado depende de um ou poucos vendedores",
       q22: "O desenvolvimento acontece de forma pontual ou quando surgem problemas de performance"
     },
-    expected: ["Em desenvolvimento", "Frágil", "N2", "Média"]
+    expected: ["Em desenvolvimento", "Frágil", "Fragilidade relevante", "N2", "Média"]
   },
   {
     id: "REAL-015 Sommerfeld",
@@ -36,7 +36,7 @@ const cases = [
       q21: "Muito concentrado, a maior parte do resultado depende de um ou poucos vendedores",
       q22: "Não existe um processo estruturado de desenvolvimento"
     },
-    expected: ["Em desenvolvimento", "Inconclusivo", "Inconclusiva", "Baixa"]
+    expected: ["Em desenvolvimento", "Inconclusivo", "Fragilidade relevante", "Inconclusiva", "Baixa"]
   },
   {
     id: "REAL-016 Saco para Delivery",
@@ -51,7 +51,7 @@ const cases = [
       q21: "Concentrado, alguns vendedores respondem por uma parcela relevante do resultado",
       q22: "O desenvolvimento acontece de forma pontual ou quando surgem problemas de performance"
     },
-    expected: ["Em desenvolvimento", "Inconclusivo", "Inconclusiva", "Baixa"]
+    expected: ["Em desenvolvimento", "Inconclusivo", "Em desenvolvimento", "Inconclusiva", "Baixa"]
   },
   {
     id: "REAL-017 Essenti Company",
@@ -66,7 +66,7 @@ const cases = [
       q21: "Não sei dizer",
       q22: "Não existe um processo estruturado de desenvolvimento"
     },
-    expected: ["Frágil", "Inconclusivo", "Inconclusiva", "Baixa"]
+    expected: ["Frágil", "Inconclusivo", "Inconclusivo", "Inconclusiva", "Baixa"]
   },
   {
     id: "REAL-018 Waybit Software",
@@ -81,7 +81,7 @@ const cases = [
       q21: "Muito concentrado, a maior parte do resultado depende de um ou poucos vendedores",
       q22: "Não existe um processo estruturado de desenvolvimento"
     },
-    expected: ["Consistente com atenção", "Consistente com atenção", "N3", "Alta"]
+    expected: ["Consistente com atenção", "Consistente com atenção", "Fragilidade relevante", "N3", "Alta"]
   }
 ];
 
