@@ -4,7 +4,21 @@ const assert = require("node:assert/strict");
 
 function makeContext() {
   const values = new Map();
-  return { storage: { get: async k => values.get(k), put: async (k,v) => values.set(k,v) } };
+  let tail = Promise.resolve();
+  return {
+    storage: { get: async k => values.get(k), put: async (k,v) => values.set(k,v) },
+    // Model the Durable Object input gate: one event handler at a time,
+    // including the asynchronous storage operations inside the handler.
+    blockConcurrencyWhile(fn) {
+      const previous = tail;
+      let release;
+      tail = new Promise(resolve => { release = resolve; });
+      return (async () => {
+        await previous;
+        try { return await fn(); } finally { release(); }
+      })();
+    }
+  };
 }
 async function call(lock, body) {
   return lock.fetch(new Request("https://lock.internal/", { method: "POST", body: JSON.stringify(body) }));
