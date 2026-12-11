@@ -34,3 +34,6 @@ CORS restringe origens de navegador, mas não autentica visitantes nem impede ch
 - O Worker apenas recebe e grava a submissão. Ele não executa o motor, não chama a OpenAI e não envia relatórios.
 - O GitHub Actions fará a leitura periódica da planilha e o processamento posterior. Não há gatilho instantâneo nativo entre uma nova linha no Sheets e o GitHub Actions nesta arquitetura.
 - O mapeamento de cabeçalhos foi inferido do export histórico e precisa ser confirmado na planilha viva antes do primeiro teste de escrita.
+## Limitação conhecida — idempotência concorrente
+
+A versão atual consulta a coluna Token e, em seguida, faz append em duas chamadas distintas ao Google Sheets. Isso evita duplicações em reenvios sequenciais comuns, mas **não é uma operação atômica**: duas requisições simultâneas com o mesmo token podem passar pela consulta antes de qualquer append. Portanto, essa proteção não é suficiente para produção sob concorrência. Antes da divulgação pública, implementar exclusão mútua/registro único no servidor (por exemplo, Cloudflare Durable Object ou outro armazenamento com operação condicional atômica) e cobrir o cenário com teste concorrente. Não considerar CORS ou a checagem atual de token como garantia de idempotência forte.
