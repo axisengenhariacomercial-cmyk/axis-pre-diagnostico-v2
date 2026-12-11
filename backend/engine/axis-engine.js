@@ -187,6 +187,18 @@
       ["Consistente", "Consistente com atenção"].includes(x)
     ).length;
     if (consistentCount === 3) return "N4";
+
+    // Regra específica já aplicada ao REAL-018: fragilidade potencial em E3,
+    // sem impacto estrutural comprovado, não rebaixa isoladamente uma base
+    // consistente em E1 e E2. Com impacto comprovado, a regra de N2 prevalece.
+    if (
+      e3 === "Fragilidade relevante" &&
+      axes.e3.impactoConfirmado !== true &&
+      consistentCount === 2 &&
+      e1 !== "Frágil" &&
+      e2 !== "Frágil"
+    ) return "N3";
+
     if (
       consistentCount === 2 &&
       fragileCount + developingCount === 1
