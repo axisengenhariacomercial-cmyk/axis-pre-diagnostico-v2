@@ -129,11 +129,11 @@
     if (developmentStrong) return { classificacao: "Consistente", impacto: concentrationVeryHigh ? "Forte com risco relevante" : concentrationHigh ? "Forte com risco" : "Forte", riscoConcentracao: concentrationVeryHigh ? "Alerta de sustentabilidade" : concentrationHigh ? "Atenção" : "Sem alerta elevado identificado" };
     if (developmentAdequate) return { classificacao: concentrationVeryHigh ? "Em desenvolvimento com risco relevante" : concentrationHigh ? "Em desenvolvimento" : "Consistente com atenção", impacto: concentrationVeryHigh ? "Em desenvolvimento com risco relevante" : "Consistente com atenção", riscoConcentracao: concentrationVeryHigh ? "Elevado" : concentrationHigh ? "Atenção" : "Não determinado" };
     if (developmentSevere) {
-      if (concentrationVeryHigh || concentrationHigh) return { classificacao: "Fragilidade de alto impacto", impacto: "Fragilidade de alto impacto", riscoConcentracao: "Elevado" };
+      if (concentrationVeryHigh || concentrationHigh) return { classificacao: "Fragilidade relevante", impacto: a.e3ImpactConfirmed === true ? "Impacto estrutural comprovado" : "Impacto potencial — requer validação", impactoConfirmado: a.e3ImpactConfirmed === true, riscoConcentracao: "Elevado" };
       return { classificacao: "Frágil", impacto: "Fragilidade", riscoConcentracao: "Sem alerta elevado identificado" };
     }
     if (developmentFragile) {
-      if (concentrationVeryHigh) return { classificacao: "Fragilidade de alto impacto", impacto: "Fragilidade de alto impacto", riscoConcentracao: "Elevado" };
+      if (concentrationVeryHigh) return { classificacao: "Fragilidade relevante", impacto: a.e3ImpactConfirmed === true ? "Impacto estrutural comprovado" : "Impacto potencial — requer validação", impactoConfirmado: a.e3ImpactConfirmed === true, riscoConcentracao: "Elevado" };
       if (concentrationHigh) return { classificacao: "Fragilidade relevante", impacto: "Fragilidade relevante", riscoConcentracao: "Atenção" };
       return { classificacao: "Em desenvolvimento", impacto: "Em desenvolvimento", riscoConcentracao: "Não determinado" };
     }
@@ -163,13 +163,14 @@
     const e1 = axes.e1.classificacao, e2 = axes.e2.classificacao, e3 = axes.e3.classificacao;
     const vals = [e1,e2,e3];
     if (e2 === "Inconclusivo" || vals.filter(x => x === "Inconclusivo").length >= 2) return "Inconclusiva";
-    const highImpact = e3 === "Fragilidade de alto impacto" || e3 === "Fragilidade relevante";
+    const highImpact = axes.e3.impactoConfirmado === true || axes.e3.impacto === "Impacto estrutural comprovado";
     const severe = vals.filter(x => ["Frágil","Frágil forte","Fragilidade de alto impacto"].includes(x)).length;
-    const developing = vals.filter(x => ["Em desenvolvimento","Em desenvolvimento com risco relevante","Consistente com atenção","Forte com atenção","Tensão relevante","Tensão / investigar","Fragilidade relevante"].includes(x)).length;
+    const developing = vals.filter(x => ["Em desenvolvimento","Em desenvolvimento com risco relevante","Tensão relevante","Tensão / investigar"].includes(x)).length;
     const consistent = vals.filter(x => ["Consistente","Consistente com atenção","Consistente (preliminar)","Forte com atenção","Forte com evidência parcial"].includes(x)).length;
     // DM-06: fragilidade estrutural central e baixa consistência geral.
     if (severe >= 2 && consistent === 0) return "N1";
-    // DM-07 a DM-09: fragilidade estrutural de alto impacto impede N4.
+    // DM-29: fragilidade isolada com impacto potencial, ainda não comprovado, não rebaixa automaticamente.
+    // DM-30: somente evidência explícita de impacto estrutural comprovado permite rebaixamento por E3 isolado.
     if (highImpact) return "N2";
     // DM-05: desenvolvimento/fragilidade relevante em dois ou mais eixos.
     if (developing >= 2 || severe >= 1) return "N2";
@@ -189,7 +190,7 @@
     };
     const maturity = classifyMaturity(axes);
     return {
-      engineVersion: "0.2.0",
+      engineVersion: "0.3.0",
       maturity,
       maturityLabel: ({N1:"Estruturação",N2:"Em desenvolvimento",N3:"Estruturada",N4:"Estrutura avançada",Inconclusiva:"Inconclusiva"})[maturity],
       axes,
@@ -197,6 +198,7 @@
       safeguards: [
         "Performance, faturamento e atingimento de metas não alteram a maturidade estrutural.",
         "Q21 isolada não reduz maturidade; concentração é analisada em conjunto com Q22.",
+        "Fragilidade isolada em E3 só reduz para N2 quando o impacto estrutural estiver comprovado; risco potencial exige validação.",
         "Respostas desconhecidas reduzem a suficiência da evidência; não são convertidas em fragilidade."
       ]
     };
