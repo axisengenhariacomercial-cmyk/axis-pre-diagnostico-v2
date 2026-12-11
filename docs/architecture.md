@@ -31,9 +31,10 @@
 
 ## Estado / pendências
 - Worker e controle autenticado de processamento implementados na branch de homologação; publicação/configuração no Cloudflare não confirmada.
-- O segredo `PROCESSING_CONTROL_TOKEN` ainda precisa ser configurado no Cloudflare e no GitHub Actions antes da integração server-to-server.
+- O segredo `PROCESSING_CONTROL_TOKEN` ainda precisa ser configurado no Cloudflare e no GitHub Actions antes da execução real do pipeline.
 - URL do Worker ainda não configurada em frontend/config.js.
 - GID e cabeçalhos devem ser confirmados na planilha viva antes da primeira gravação.
 - GitHub Pages workflow será configurado nesta branch de testes.
-- Integração de leitura agendada da planilha, orquestração do motor/OpenAI/PDF e e-mail permanecem etapas seguintes; não existe workflow de processamento agendado nesta branch.
+- Leitura somente leitura do Sheets, cliente do controle durável e orquestrador motor→PDF implementados e cobertos por testes. A execução real depende dos secrets e da publicação/configuração do Worker.
+- Integração OpenAI e envio de e-mail continuam desativados; nenhum workflow agendado foi criado. PDFs são preliminares e exigem revisão editorial.
 - Não substituir o Typeform nem mesclar na main até validação ponta a ponta.
