@@ -3,7 +3,10 @@ export class SubmissionLock {
     this.ctx = ctx;
   }
 
-  async fetch(request) {
+  fetch(request) {
+    // Durable Objects can otherwise interleave requests across awaited storage calls.
+    // Keep each state transition inside the platform's input gate.
+    return this.ctx.blockConcurrencyWhile(async () => {
     if (request.method !== "POST") return Response.json({ error: "Método não permitido." }, { status: 405 });
     let body;
     try { body = await request.json(); } catch { return Response.json({ error: "JSON inválido." }, { status: 400 }); }
@@ -35,5 +38,6 @@ export class SubmissionLock {
       return Response.json({ record: (await this.ctx.storage.get("record")) || null });
     }
     return Response.json({ error: "Ação inválida." }, { status: 400 });
+    });
   }
 }
