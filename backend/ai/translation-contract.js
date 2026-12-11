@@ -14,13 +14,13 @@ const TEXT_FIELDS = [
   "next_step"
 ];
 
-function validateTranslation(source, translated) {
+function stableStringify(value) {\n  if (Array.isArray(value)) return "[" + value.map(stableStringify).join(",") + "]";\n  if (value && typeof value === "object") {\n    return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + stableStringify(value[key])).join(",") + "}";\n  }\n  return JSON.stringify(value);\n}\n\nfunction validateTranslation(source, translated) {
   const errors = [];
   if (!source || !translated) return { valid: false, errors: ["Entrada ou tradução ausente."] };
 
   if (translated.case_id !== source.case_id) errors.push("case_id foi alterado.");
   if (translated.company !== source.company) errors.push("company foi alterado.");
-  if (JSON.stringify(translated.fixed_results) !== JSON.stringify(source.fixed_results)) {
+  if (stableStringify(translated.fixed_results) !== stableStringify(source.fixed_results)) {
     errors.push("Resultados fixos do motor foram alterados.");
   }
 
@@ -38,4 +38,4 @@ function validateTranslation(source, translated) {
   return { valid: errors.length === 0, errors };
 }
 
-module.exports = { TEXT_FIELDS, validateTranslation };
+module.exports = { TEXT_FIELDS, validateTranslation, stableStringify };
