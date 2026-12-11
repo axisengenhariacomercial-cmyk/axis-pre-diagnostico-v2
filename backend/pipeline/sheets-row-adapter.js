@@ -32,7 +32,7 @@ function processSheetRow(row) {
   const input = rowToEngineInput(row);
   const result = evaluate(input);
   return {
-    case_id: cell(row, COL.token),
+    submission_id: cell(row, COL.token),
     company: cell(row, COL.company),
     respondent: cell(row, COL.respondentName),
     respondent_email: cell(row, COL.email),
