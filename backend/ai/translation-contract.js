@@ -14,7 +14,15 @@ const TEXT_FIELDS = [
   "next_step"
 ];
 
-function stableStringify(value) {\n  if (Array.isArray(value)) return "[" + value.map(stableStringify).join(",") + "]";\n  if (value && typeof value === "object") {\n    return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + stableStringify(value[key])).join(",") + "}";\n  }\n  return JSON.stringify(value);\n}\n\nfunction validateTranslation(source, translated) {
+function stableStringify(value) {
+  if (Array.isArray(value)) return "[" + value.map(stableStringify).join(",") + "]";
+  if (value && typeof value === "object") {
+    return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + stableStringify(value[key])).join(",") + "}";
+  }
+  return JSON.stringify(value);
+}
+
+function validateTranslation(source, translated) {
   const errors = [];
   if (!source || !translated) return { valid: false, errors: ["Entrada ou tradução ausente."] };
 
@@ -32,7 +40,7 @@ function stableStringify(value) {\n  if (Array.isArray(value)) return "[" + valu
 
   for (const field of TEXT_FIELDS) {
     const value = translated.translated_text && translated.translated_text[field];
-    if (typeof value !== "string") errors.push("Bloco inválido: " + field);
+    if (typeof value !== "string" || !value.trim()) errors.push("Bloco inválido: " + field);
   }
 
   return { valid: errors.length === 0, errors };
