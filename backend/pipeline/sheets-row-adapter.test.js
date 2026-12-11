@@ -24,6 +24,6 @@ assert.equal(result.fixed_results.axes.e1, "Frágil");
 assert.equal(result.fixed_results.axes.e2, "Frágil");
 assert.equal(result.fixed_results.axes.e3, "Em desenvolvimento");
 assert.equal(result.fixed_results.reliability, "Média");
-assert.equal(result.fixed_results.maturity, "N1");
+assert.equal(result.fixed_results.maturity, "N2");
 assert.throws(() => processSheetRow(["curta"]), /31 colunas/);
-console.log("Adaptador Sheets → motor AXIS: REAL-020 processado; divergência N1 vs registro histórico N2 identificada.");
+console.log("Adaptador Sheets → motor AXIS: REAL-020 processado; maturidade N2 conforme Matriz AXIS.");
