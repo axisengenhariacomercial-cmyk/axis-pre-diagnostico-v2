@@ -1,0 +1,147 @@
+[
+  {
+    "id": "REAL-014",
+    "company": "Jotajá",
+    "date": "30/10/2026",
+    "maturity": "N2 — Em desenvolvimento",
+    "reliability": "Média",
+    "axes": [
+      [
+        "Eixo 1 — Processo comercial",
+        "Em desenvolvimento"
+      ],
+      [
+        "Eixo 2 — Indicadores e gestão",
+        "Frágil"
+      ],
+      [
+        "Eixo 3 — Pessoas e sustentabilidade",
+        "Fragilidade relevante"
+      ]
+    ],
+    "executive": "A Jotajá apresenta sinais de estrutura comercial em construção: utiliza múltiplos canais, acompanha indicadores centrais e declara metodologia comercial. Entretanto, a execução inconsistente, a análise eventual dos indicadores e a baixa confiança nos dados limitam a capacidade de identificar quais canais e rotinas sustentam a geração de oportunidades.",
+    "attention": "A principal questão é a baixa clareza sobre o funcionamento real da geração de oportunidades. A empresa relata múltiplos canais ativos, mas também dificuldade para identificar sua efetividade e baixa confiança nas informações. A hipótese de gargalo na atração é coerente com a percepção registrada, mas precisa ser validada por dados do funil.",
+    "directions": [
+      "Investigar a geração de oportunidades por canal, comparando volume, origem, qualidade e conversão.",
+      "Examinar a consistência do processo comercial: etapas, critérios de qualificação, avanço e acompanhamento das oportunidades.",
+      "Validar a confiabilidade dos dados e a rotina de gestão, incluindo como as informações são registradas e utilizadas nas decisões."
+    ],
+    "validation": "A concentração de resultado em poucos vendedores e o desenvolvimento pontual indicam risco de sustentabilidade. O impacto estrutural ainda deve ser examinado em profundidade; a leitura não presume causalidade apenas pela concentração."
+  },
+  {
+    "id": "REAL-015",
+    "company": "Sommerfeld Soluções em Gestão de Pessoas",
+    "date": "10/11/2026",
+    "maturity": "Inconclusiva",
+    "reliability": "Baixa",
+    "axes": [
+      [
+        "Eixo 1 — Processo comercial",
+        "Em desenvolvimento"
+      ],
+      [
+        "Eixo 2 — Indicadores e gestão",
+        "Inconclusivo"
+      ],
+      [
+        "Eixo 3 — Pessoas e sustentabilidade",
+        "Fragilidade relevante"
+      ]
+    ],
+    "executive": "As respostas indicam processo e metodologia parcialmente presentes, mas sem padrão consistente de acompanhamento. Há indicadores registrados, porém sem rotina definida e sem evidência suficiente para confirmar a capacidade de leitura gerencial. A dependência de poucos vendedores e a ausência de desenvolvimento estruturado merecem investigação.",
+    "attention": "O ponto central é a insuficiência de evidências para avaliar com segurança a gestão por indicadores. A percepção de acompanhamento existe, mas não há dados suficientes para confirmar a visibilidade sobre a eficiência do funil. Por isso, a maturidade geral permanece inconclusiva.",
+    "directions": [
+      "Verificar quais indicadores existem, sua fonte, atualização e consistência histórica.",
+      "Mapear como o acompanhamento das oportunidades acontece na prática e quais critérios orientam prioridades e próximos passos.",
+      "Investigar a concentração de resultados e a capacidade de manter a operação diante de ausência ou saída de vendedores-chave."
+    ],
+    "validation": "A fragilidade potencial em pessoas não autoriza, isoladamente, concluir que a operação esteja estruturalmente comprometida. A auditoria deverá buscar evidências de continuidade, replicabilidade e dependência operacional."
+  },
+  {
+    "id": "REAL-016",
+    "company": "Saco para Delivery",
+    "date": "12/11/2026",
+    "maturity": "Inconclusiva",
+    "reliability": "Baixa",
+    "axes": [
+      [
+        "Eixo 1 — Processo comercial",
+        "Em desenvolvimento"
+      ],
+      [
+        "Eixo 2 — Indicadores e gestão",
+        "Inconclusivo"
+      ],
+      [
+        "Eixo 3 — Pessoas e sustentabilidade",
+        "Em desenvolvimento"
+      ]
+    ],
+    "executive": "A empresa já acompanha indicadores comerciais relevantes e relata confiança nos dados, mas ainda não descreve uma rotina estruturada de gestão. O processo e a metodologia existem parcialmente e são aplicados de forma inconsistente. A concentração moderada de resultados e o desenvolvimento pontual sugerem oportunidade de evolução, sem comprovar fragilidade estrutural.",
+    "attention": "A principal limitação desta leitura é a ausência de dados suficientes para confirmar a efetividade da gestão por indicadores. Embora exista acompanhamento regular, não há rotina definida e a própria resposta indica insuficiência de dados para identificar com clareza as etapas mais e menos eficazes.",
+    "directions": [
+      "Validar a consistência dos indicadores e estabelecer como são atualizados, analisados e convertidos em decisões.",
+      "Examinar a aplicação prática das etapas e da metodologia comercial ao longo da jornada de venda.",
+      "Entender como o conhecimento e o desempenho estão distribuídos na equipe, sem presumir que a concentração moderada já comprometa a continuidade."
+    ],
+    "validation": "A maturidade permanece inconclusiva porque o Eixo 2 não oferece evidência suficiente. A concentração moderada combinada a desenvolvimento pontual é um sinal de atenção, não prova de impacto estrutural."
+  },
+  {
+    "id": "REAL-017",
+    "company": "Essenti Company",
+    "date": "25/11/2026",
+    "maturity": "Inconclusiva",
+    "reliability": "Baixa",
+    "axes": [
+      [
+        "Eixo 1 — Processo comercial",
+        "Frágil"
+      ],
+      [
+        "Eixo 2 — Indicadores e gestão",
+        "Inconclusivo"
+      ],
+      [
+        "Eixo 3 — Pessoas e sustentabilidade",
+        "Inconclusivo"
+      ]
+    ],
+    "executive": "As respostas apontam fragilidades na estruturação do processo e no acompanhamento comercial. A empresa informa acompanhar apenas faturamento/vendas, não possuir rotina de indicadores e não dispor de dados suficientes para identificar com clareza a eficiência da operação. Também não há evidência suficiente sobre concentração de resultados.",
+    "attention": "O principal ponto de atenção é a baixa visibilidade gerencial sobre a operação comercial. A presença de uma ferramenta de CRM/ERP, por si só, não comprova a existência de processo, rotina de acompanhamento ou dados confiáveis. Ainda é necessário entender quem executa as atividades comerciais e como as oportunidades são geradas e conduzidas.",
+    "directions": [
+      "Mapear a origem das oportunidades e identificar responsáveis, frequência, critérios e canais de geração de demanda.",
+      "Entender como os contatos são registrados, retomados, priorizados e conduzidos até uma decisão.",
+      "Verificar quais informações já existem no CRM/ERP, sua confiabilidade e quais indicadores mínimos podem sustentar a gestão."
+    ],
+    "validation": "Não se atribui a fragilidade à liderança nem se presume dependência de uma pessoa específica. As respostas não esclarecem quem executa as atividades comerciais; esse ponto deve ser investigado."
+  },
+  {
+    "id": "REAL-018",
+    "company": "Waybit Software",
+    "date": "26/11/2026",
+    "maturity": "N3 — Estruturada",
+    "reliability": "Alta",
+    "axes": [
+      [
+        "Eixo 1 — Processo comercial",
+        "Consistente com atenção"
+      ],
+      [
+        "Eixo 2 — Indicadores e gestão",
+        "Consistente com atenção"
+      ],
+      [
+        "Eixo 3 — Pessoas e sustentabilidade",
+        "Fragilidade relevante"
+      ]
+    ],
+    "executive": "A Waybit apresenta uma base comercial estruturada: possui processo definido com próximos contatos e prazos, metodologia seguida pela equipe, acompanha um conjunto amplo de indicadores e declara confiança nos dados. A rotina de análise ainda não está formalizada. O principal risco identificado está na concentração de resultados em poucos vendedores e na ausência de desenvolvimento estruturado.",
+    "attention": "O ponto a aprofundar é a sustentabilidade da execução comercial. A concentração elevada e a ausência de um processo estruturado de desenvolvimento representam risco potencial, mas não comprovam, isoladamente, que a operação deixe de executar ou sustentar resultados sem vendedores específicos.",
+    "directions": [
+      "Formalizar a cadência de gestão dos indicadores já acompanhados e conectar análise a decisões e planos de ação.",
+      "Investigar quanto do resultado depende dos vendedores de maior contribuição e se práticas de alto desempenho são replicáveis.",
+      "Avaliar como a equipe é desenvolvida, acompanhada e preparada para sustentar crescimento e continuidade."
+    ],
+    "validation": "A classificação N3 é mantida conforme DM-29: fragilidade isolada em E3, com impacto potencial ainda não comprovado, não rebaixa automaticamente a maturidade. A auditoria deve testar continuidade, replicabilidade e dependência de pessoas-chave."
+  }
+]
