@@ -6,6 +6,6 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node backend/engine/axis-engine.test.js && node backend/engine/axis-engine.real-020.test.js && node api/lib/sheets-mapping.test.js && node backend/ai/translation-contract.test.js && node backend/pipeline/sheets-row-adapter.test.js"
+    "test": "node backend/engine/axis-engine.test.js && node backend/engine/axis-engine.real-020.test.js && node api/lib/sheets-mapping.test.js && node backend/ai/translation-contract.test.js && node backend/pipeline/sheets-row-adapter.test.js && node backend/pipeline/report-payload.test.js"
   }
 }
