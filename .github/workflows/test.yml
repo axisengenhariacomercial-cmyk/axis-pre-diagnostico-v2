@@ -50,6 +50,8 @@ jobs:
         run: node worker/src/submission-lock.test.cjs
       - name: Testar controle autenticado de processamento
         run: node worker/src/processing-control.test.cjs
+      - name: Testar rate limit e idempotência do Worker
+        run: node worker/src/submission-lock.test.mjs
       - name: Testar integração motor → PDF
         run: node backend/pipeline/render-report.test.js
       - name: Testar PDF de três páginas
