@@ -8,6 +8,8 @@ Validar uma submissão controlada desde o formulário até a geração de um PDF
 - CI verde no commit que será homologado.
 - Worker de homologação publicado com código da branch.
 - Binding SUBMISSION_LOCK e migração Durable Object aplicados.
+- Limite por IP validado: até 10 tentativas por janela de 10 minutos; bloqueio temporário após exceder.
+- Turnstile ainda não implementado; o rate limit reduz abuso simples, mas não substitui desafio anti-bot antes de exposição pública.
 - Secrets no Cloudflare: GOOGLE_SERVICE_ACCOUNT_JSON e PROCESSING_CONTROL_TOKEN.
 - Secrets/variáveis no executor manual: GOOGLE_SERVICE_ACCOUNT_JSON, GOOGLE_SHEETS_SPREADSHEET_ID, GOOGLE_SHEETS_GID, PROCESSING_CONTROL_ENDPOINT, PROCESSING_CONTROL_TOKEN.
 - Conta de serviço com acesso à planilha. O pipeline usa escopo somente leitura.
