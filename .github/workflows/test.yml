@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - testes-motor-iniciais
+      - homologacao/real-020-pipeline
   pull_request:
     branches:
       - main
@@ -19,5 +20,39 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Executar testes
-        run: npm test
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependências do PDF
+        run: pip install -r backend/reports/requirements.txt
+      - name: Teste — Motor AXIS
+        run: node backend/engine/axis-engine.test.js
+      - name: Teste — Motor REAL-020
+        run: node backend/engine/axis-engine.real-020.test.js
+      - name: Teste — Mapeamento Sheets
+        run: node api/lib/sheets-mapping.test.js
+      - name: Teste — Contrato de tradução
+        run: node backend/ai/translation-contract.test.js
+      - name: Teste — Adaptador de linha Sheets
+        run: node backend/pipeline/sheets-row-adapter.test.js
+      - name: Teste — Payload de relatório
+        run: node backend/pipeline/report-payload.test.js
+      - name: Teste — Estado de processamento
+        run: node backend/pipeline/processing-state.test.js
+      - name: Teste — Cliente de controle durável
+        run: node backend/pipeline/processing-lock-client.test.js
+      - name: Teste — Cliente Google Sheets
+        run: node backend/pipeline/google-sheets-client.test.js
+      - name: Teste — Orquestrador de submissões
+        run: node backend/pipeline/process-pending-submissions.test.js
+      - name: Testar bloqueio atômico do Worker
+        run: node worker/src/submission-lock.test.cjs
+      - name: Testar controle autenticado de processamento
+        run: node worker/src/processing-control.test.cjs
+      - name: Testar rate limit e idempotência do Worker
+        run: node worker/src/submission-lock.test.mjs
+      - name: Testar integração motor → PDF
+        run: node backend/pipeline/render-report.test.js
+      - name: Testar PDF de três páginas
+        run: python -m unittest discover -s backend/reports -p "test_*.py"

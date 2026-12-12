@@ -1,0 +1,56 @@
+"use strict";
+const { evaluate } = require("../engine/axis-engine");
+
+const COL = Object.freeze({
+  respondentName: 0, company: 1, email: 27, q11: 10, q15: 14,
+  q16: 15, q17: 16, q18: 17, q19: 18, q20: 19,
+  q21: 20, q22: 21, submittedAt: 29, token: 30
+});
+
+function cell(row, index) {
+  return row[index] == null ? "" : String(row[index]).trim();
+}
+
+function rowToEngineInput(row) {
+  if (!Array.isArray(row) || row.length < 31) {
+    throw new Error("Linha da planilha inválida: esperado mínimo de 31 colunas (A:AE).");
+  }
+  return {
+    q11: cell(row, COL.q11),
+    q15: cell(row, COL.q15),
+    q16: cell(row, COL.q16),
+    q17: cell(row, COL.q17),
+    q18: cell(row, COL.q18),
+    q19: cell(row, COL.q19),
+    q20: cell(row, COL.q20),
+    q21: cell(row, COL.q21),
+    q22: cell(row, COL.q22)
+  };
+}
+
+function processSheetRow(row) {
+  const input = rowToEngineInput(row);
+  const result = evaluate(input);
+  return {
+    submission_id: cell(row, COL.token),
+    company: cell(row, COL.company),
+    respondent: cell(row, COL.respondentName),
+    respondent_email: cell(row, COL.email),
+    submitted_at: cell(row, COL.submittedAt),
+    source_answers: input,
+    fixed_results: {
+      engine_version: result.engineVersion,
+      maturity: result.maturity,
+      maturity_label: result.maturityLabel,
+      reliability: result.reliability,
+      axes: {
+        e1: result.axes.e1.classificacao,
+        e2: result.axes.e2.classificacao,
+        e3: result.axes.e3.classificacao
+      },
+      safeguards: result.safeguards
+    }
+  };
+}
+
+module.exports = { COL, rowToEngineInput, processSheetRow };

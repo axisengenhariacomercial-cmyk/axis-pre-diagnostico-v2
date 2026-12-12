@@ -1,36 +1,46 @@
 # Arquitetura AXIS V2
 
 ## Componentes
-- GitHub Pages: hospedagem estática do formulário.
-- Cloudflare Worker: endpoint público controlado, valida a submissão e grava no Google Sheets com credencial server-side.
-- Google Sheets: armazenamento das respostas reais e matriz de interpretação.
-- GitHub Actions: testes, consulta agendada à planilha e orquestração do processamento.
-- Motor determinístico AXIS: classifica os eixos e maturidade.
-- API OpenAI: interpreta os resultados e redige a análise, sem recalcular classificações.
-- GitHub Actions: geração do PDF e integração com serviço de e-mail.
+- GitHub Pages: formulário estático.
+- Cloudflare Worker: valida submissões e grava respostas no Google Sheets.
+- Cloudflare Durable Object: controle durável e serializado do ciclo por token.
+- Google Sheets: respostas originais, preservadas no intervalo A:AE.
+- GitHub Actions: testes automatizados; o processamento real ainda depende de execução manual/configuração operacional.
+- Motor determinístico AXIS: classifica eixos e maturidade conforme a matriz oficial.
+- Gerador de PDF: produz relatório preliminar para revisão editorial.
 
-## Fluxo
-1. Respondente preenche o formulário no GitHub Pages.
-2. Frontend envia payload ao Cloudflare Worker.
-3. Worker valida campos, origem e cabeçalhos da planilha.
-4. Worker registra a resposta na aba configurada e devolve confirmação.
-5. GitHub Actions consulta periodicamente respostas ainda não processadas.
-6. Motor AXIS calcula maturidade e classificações.
-7. A API OpenAI recebe resultados estruturados e evidências permitidas.
-8. O pipeline valida a saída da IA, gera o PDF e envia o e-mail.
-9. O processamento é marcado para evitar duplicidade.
+## Fluxo implementado
+1. Respondente envia o formulário ao Worker.
+2. Worker valida origem, campos e cabeçalhos.
+3. Worker reivindica atomicamente o token no Durable Object.
+4. Worker verifica a coluna Token como salvaguarda adicional e grava a linha na planilha.
+5. Após confirmar a gravação, o Durable Object passa o token para PENDENTE.
+6. O pipeline lê a planilha em modo somente leitura e consulta o estado do token.
+7. Somente tokens PENDENTE avançam para PROCESSANDO.
+8. O motor classifica a submissão e o gerador cria um PDF preliminar.
+9. O estado passa para RELATORIO_GERADO. O PDF permanece DRAFT_REQUIRES_EDITORIAL_REVIEW.
+
+## Estados e proteção
+- REGISTRO_EM_ANDAMENTO: token reivindicado; gravação ainda não confirmada.
+- PENDENTE: linha gravada e elegível ao processamento.
+- PROCESSANDO: execução exclusiva do pipeline.
+- RELATORIO_GERADO: PDF preliminar validado.
+- ENVIO_INICIADO / ENVIADO: estados previstos para uma futura integração Gmail, ainda não ativada.
+- ERRO: falha comprovadamente anterior ao envio; retentativa exige autorização explícita.
+- REVISAO_MANUAL: estado terminal para situações ambíguas, duplicidade detectada ou necessidade de conferência.
+- O Durable Object serializa as transições por token. A coluna Token na planilha é uma segunda salvaguarda, não substitui o controle atômico.
 
 ## Segurança
-- Service Account Google e chaves OpenAI/e-mail ficam somente em secrets.
-- Nunca expor credenciais no JavaScript do navegador.
-- CORS não substitui autenticação nem proteção antiabuso; ativar Turnstile e rate limiting antes de divulgação pública.
-- Worker não contém nem executa o motor, a chamada OpenAI ou envio de relatório.
-- GitHub Actions consulta a planilha por agendamento; não existe gatilho nativo instantâneo de nova linha do Sheets para Actions nesta arquitetura.
+- Service Account e PROCESSING_CONTROL_TOKEN ficam em secrets, nunca no repositório ou frontend.
+- O endpoint interno /internal/processing exige Bearer token e permite apenas get/transition; não permite claim.
+- A chave Google usada pelo pipeline tem escopo somente leitura. O Worker usa escopo de escrita para registrar submissões.
+- CORS não substitui autenticação nem proteção antiabuso. Turnstile e rate limiting ainda são necessários antes da divulgação pública.
+- O processamento não deve ler ou processar registros históricos sem controle PENDENTE. Tokens desconhecidos são ignorados.
 
-## Estado / pendências
-- Worker criado, mas ainda não publicado/configurado no Cloudflare.
-- URL do Worker ainda não configurada em frontend/config.js.
-- GID e cabeçalhos devem ser confirmados na planilha viva antes da primeira gravação.
-- GitHub Pages workflow será configurado nesta branch de testes.
-- Integração de leitura agendada, motor em pipeline, OpenAI, PDF e e-mail permanecem etapas seguintes.
-- Não substituir o Typeform nem mesclar na main até validação ponta a ponta.
+## Situação operacional
+- Código do Worker, Durable Object, endpoint interno, cliente Google Sheets read-only, cliente de controle e orquestrador motor→PDF implementados e testados na branch de homologação.
+- Publicação do Worker, migração do Durable Object e configuração dos secrets no Cloudflare não foram confirmadas.
+- PROCESSING_CONTROL_TOKEN e credenciais Google do pipeline precisam ser configurados nos ambientes apropriados antes do teste real.
+- Não existe workflow agendado ou disparo automático ativo.
+- OpenAI e Gmail permanecem desativados. Nenhum relatório é enviado.
+- A PR permanece em rascunho; não mesclar em main nem publicar em produção sem aprovação explícita.

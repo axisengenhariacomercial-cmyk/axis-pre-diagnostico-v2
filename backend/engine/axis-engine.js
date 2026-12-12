@@ -92,8 +92,11 @@
     const noIndicators = includesAny(q16, ["nao acompanhamos indicadores comerciais"]);
     let result = "Inconclusivo";
     if (unknown >= 2) result = "Inconclusivo";
-    else if (visibilityPartial && !routineStrong && !visibilityStrong) result = "Inconclusivo";
+    // Regra específica da Matriz: acompanhamento reativo + visibilidade parcial + confiança parcial.
+    // Deve prevalecer sobre a regra genérica de inconclusividade por visibilidade parcial.
+    else if ((routineReactive || routineFragile) && visibilityPartial && trustMid) result = "Em desenvolvimento";
     else if (routineAbsent && visibilityAbsent && (noIndicators || trustLow)) result = "Frágil";
+    else if (visibilityPartial && !routineStrong && !visibilityStrong) result = "Inconclusivo";
     else if (routineStrong && visibilityStrong && trustHigh) result = "Consistente";
     else if (routineStrong && visibilityStrong && trustMid) result = "Consistente com atenção";
     else if (routineStrong && visibilityPartial && trustHigh) result = "Consistente com atenção";
@@ -161,28 +164,47 @@
     return "Alta";
   }
 
-  function classifyMaturity(axes) {
+  function classifyMaturity(axes, reliabilityLevel) {
     const e1 = axes.e1.classificacao, e2 = axes.e2.classificacao, e3 = axes.e3.classificacao;
-    const vals = [e1,e2,e3];
-    if (e2 === "Inconclusivo" || vals.filter(x => x === "Inconclusivo").length >= 2) return "Inconclusiva";
-    const highImpact = axes.e3.impactoConfirmado === true || axes.e3.impacto === "Impacto estrutural comprovado";
-    const severe = vals.filter(x => ["Frágil","Frágil forte","Fragilidade de alto impacto"].includes(x)).length;
-    const developing = vals.filter(x => ["Em desenvolvimento","Em desenvolvimento com risco relevante","Tensão relevante","Tensão / investigar"].includes(x)).length;
-    const consistent = vals.filter(x => ["Consistente","Consistente com atenção","Consistente (preliminar)","Forte com atenção","Forte com evidência parcial"].includes(x)).length;
-    // DM-06: fragilidade estrutural central e baixa consistência geral.
-    if (severe >= 2 && consistent === 0) return "N1";
-    // DM-29: fragilidade isolada com impacto potencial, ainda não comprovado, não rebaixa automaticamente.
-    // DM-30: somente evidência explícita de impacto estrutural comprovado permite rebaixamento por E3 isolado.
-    if (highImpact) return "N2";
-    // DM-05: desenvolvimento/fragilidade relevante em dois ou mais eixos.
-    if (developing >= 2 || severe >= 1) return "N2";
-    // DM-29: fragilidade isolada em E3, com impacto ainda não comprovado, mantém N3 quando os demais eixos preservam consistência.
-    if (e3 === "Fragilidade relevante" && !highImpact && developing === 0 && consistent >= 2) return "N3";
-    // DM-04: base consistente com desenvolvimento localizado em um eixo.
-    if (developing === 1 && consistent >= 2) return "N3";
-    // DM-01 a DM-03: três eixos consistentes, sem fragilidade estrutural de alto impacto.
-    if (consistent === 3 && e2 === "Consistente" && !highImpact) return "N4";
-    return "N2";
+    const vals = [e1, e2, e3];
+    const inconclusive = vals.some(x => ["Inconclusivo", "Desconhecido"].includes(x));
+
+    // Regra de evidência: não atribuir nível quando um eixo central é inconclusivo
+    // ou quando a confiabilidade global foi classificada como baixa.
+    if (inconclusive || reliabilityLevel === "Baixa") return "Inconclusiva";
+
+    // Ordem e condições reproduzem a regra da aba EXECUÇÃO MOTOR da matriz oficial.
+    if (e1 === "Frágil forte" &&
+        ["Frágil", "Frágil forte"].includes(e2) &&
+        ["Frágil", "Frágil forte", "Em desenvolvimento"].includes(e3)) return "N1";
+
+    const severeCount = vals.filter(x => x === "Frágil forte").length;
+    const fragileCount = vals.filter(x => x === "Frágil").length;
+    const developingCount = vals.filter(x => x === "Em desenvolvimento").length;
+    if (axes.e3.impactoConfirmado === true || severeCount >= 1 || fragileCount + developingCount >= 2 || e2 === "Frágil") return "N2";
+
+    const consistentCount = vals.filter(x =>
+      ["Consistente", "Consistente com atenção"].includes(x)
+    ).length;
+    if (consistentCount === 3) return "N4";
+
+    // Regra específica já aplicada ao REAL-018: fragilidade potencial em E3,
+    // sem impacto estrutural comprovado, não rebaixa isoladamente uma base
+    // consistente em E1 e E2. Com impacto comprovado, a regra de N2 prevalece.
+    if (
+      e3 === "Fragilidade relevante" &&
+      axes.e3.impactoConfirmado !== true &&
+      consistentCount === 2 &&
+      e1 !== "Frágil" &&
+      e2 !== "Frágil"
+    ) return "N3";
+
+    if (
+      consistentCount === 2 &&
+      fragileCount + developingCount === 1
+    ) return "N3";
+
+    return "Inconclusiva";
   }
 
   function evaluate(input) {
@@ -192,13 +214,14 @@
       e2: classifyE2(a),
       e3: classifyE3(a)
     };
-    const maturity = classifyMaturity(axes);
+    const reliabilityLevel = reliability(a, { e2: axes.e2.classificacao });
+    const maturity = classifyMaturity(axes, reliabilityLevel);
     return {
-      engineVersion: "0.3.0",
+      engineVersion: "0.3.1",
       maturity,
       maturityLabel: ({N1:"Estruturação",N2:"Em desenvolvimento",N3:"Estruturada",N4:"Estrutura avançada",Inconclusiva:"Inconclusiva"})[maturity],
       axes,
-      reliability: reliability(a, {e1:axes.e1.classificacao,e2:axes.e2.classificacao,e3:axes.e3.classificacao}),
+      reliability: reliabilityLevel,
       safeguards: [
         "Performance, faturamento e atingimento de metas não alteram a maturidade estrutural.",
         "Q21 isolada não reduz maturidade; concentração é analisada em conjunto com Q22.",
