@@ -9,7 +9,7 @@ on:
         default: "homologacao/real-020-pipeline"
         type: string
       confirm_production_deploy:
-        description: "Confirma publicação no Worker de produção?"
+        description: "Confirma publicação do Worker de produção?"
         required: true
         type: choice
         options:
@@ -49,7 +49,8 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config worker/wrangler.toml
+          workingDirectory: worker
+          command: deploy
           secrets: |
             PROCESSING_CONTROL_TOKEN
         env:
