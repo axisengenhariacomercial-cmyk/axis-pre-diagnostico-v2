@@ -1,0 +1,57 @@
+name: AXIS V2 — publicação do formulário
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Branch/commit validado do formulário"
+        required: true
+        default: "homologacao/real-020-pipeline"
+        type: string
+      confirm_production_deploy:
+        description: "Confirma publicação do formulário público?"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: axis-pages-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ inputs.confirm_production_deploy == 'yes' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout validated source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload frontend
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend
+
+  deploy:
+    if: ${{ inputs.confirm_production_deploy == 'yes' }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
