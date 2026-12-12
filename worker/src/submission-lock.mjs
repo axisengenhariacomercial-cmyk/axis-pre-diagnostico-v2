@@ -8,6 +8,21 @@ export class SubmissionLock {
       let body;
       try { body = await request.json(); } catch { return Response.json({ error: "JSON inválido." }, { status: 400 }); }
 
+      if (body.action === "rateLimit") {
+        const nowMs = Date.now();
+        const windowMs = 10 * 60 * 1000;
+        const maxRequests = 10;
+        const prior = await this.ctx.storage.get("rate") || { count: 0, window_started_at: nowMs };
+        const active = nowMs - prior.window_started_at < windowMs;
+        const rate = active ? prior : { count: 0, window_started_at: nowMs };
+        if (rate.count >= maxRequests) {
+          return Response.json({ allowed: false, retryAfterSeconds: Math.max(1, Math.ceil((rate.window_started_at + windowMs - nowMs) / 1000)) }, { status: 429 });
+        }
+        const nextRate = { count: rate.count + 1, window_started_at: rate.window_started_at };
+        await this.ctx.storage.put("rate", nextRate);
+        return Response.json({ allowed: true, remaining: maxRequests - nextRate.count });
+      }
+
       const current = await this.ctx.storage.get("record");
       const now = () => new Date().toISOString();
 
