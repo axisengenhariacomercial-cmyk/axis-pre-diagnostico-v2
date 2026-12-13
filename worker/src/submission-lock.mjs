@@ -86,7 +86,7 @@ export class SubmissionLock {
           status: next,
           updated_at: now(),
           ...(next === "ERRO" ? { failure_before_send: true, reason: String(body.reason || "Falha antes do envio.") } : {}),
-          ...(next === "ENVIADO" ? { gmail_message_id: String(body.gmailMessageId).trim() } : {}),
+          ...(next === "ENVIADO" ? { provider: "resend", resend_message_id: String(body.resendMessageId).trim(), recipient: String(body.recipient || "") } : {}),
           ...(next === "REVISAO_MANUAL" ? { reason: String(body.reason).trim() } : {}),
           ...(current.status === "ERRO" && next === "PROCESSANDO" ? { failure_before_send: false, retry_authorized_at: now() } : {})
         };
