@@ -34,6 +34,10 @@ jobs:
         run: node api/lib/sheets-mapping.test.js
       - name: Teste — Contrato de tradução
         run: node backend/ai/translation-contract.test.js
+      - name: Teste — Adaptador de tradução executiva
+        run: node backend/ai/translation-adapter.test.js
+      - name: Teste — Cliente da API de tradução
+        run: node backend/ai/translation-client.test.js
       - name: Teste — Adaptador de linha Sheets
         run: node backend/pipeline/sheets-row-adapter.test.js
       - name: Teste — Payload de relatório
