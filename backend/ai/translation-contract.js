@@ -43,6 +43,11 @@ function validateTranslation(source, translated) {
     if (typeof value !== "string" || !value.trim()) errors.push("Bloco inválido: " + field);
   }
 
+  const direction = translated.translated_text && translated.translated_text.executive_direction;
+  if (typeof direction === "string" && direction.split(/\\r?\\n/).filter(line => line.trim()).length !== 3) {
+    errors.push("O direcionamento executivo deve preservar exatamente três itens, um por linha.");
+  }
+
   return { valid: errors.length === 0, errors };
 }
 
