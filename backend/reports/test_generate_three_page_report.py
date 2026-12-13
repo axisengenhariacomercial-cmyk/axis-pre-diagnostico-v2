@@ -41,9 +41,9 @@ class ReportGeneratorTests(unittest.TestCase):
         data["translation_status"] = "VALIDATED"
         data["translated_text"] = {
             "executive_summary": data["executive"],
-            "operation_analysis": "Eixo 1 — Processo comercial: leitura editorial validada.\\nEixo 2 — Indicadores: leitura editorial validada.\\nEixo 3 — Pessoas: leitura editorial validada.",
+            "operation_analysis": "Eixo 1 — Processo comercial: leitura editorial validada.\nEixo 2 — Indicadores: leitura editorial validada.\nEixo 3 — Pessoas: leitura editorial validada.",
             "main_attention_point": data["attention"],
-            "executive_direction": "\\n".join(data["directions"]),
+            "executive_direction": "\n".join(data["directions"]),
             "conclusion": data["validation"],
             "next_step": "Próximo passo editorial validado para aprofundamento."
         }
@@ -51,7 +51,7 @@ class ReportGeneratorTests(unittest.TestCase):
             path = make_pdf(data, Path(tmp))
             reader = PdfReader(str(path))
             self.assertEqual(len(reader.pages), 3)
-            text = "\\n".join(page.extract_text() or "" for page in reader.pages)
+            text = "\n".join(page.extract_text() or "" for page in reader.pages)
             self.assertIn("leitura editorial validada", text)
             self.assertIn("Próximo passo editorial validado para aprofundamento.", text)
 
