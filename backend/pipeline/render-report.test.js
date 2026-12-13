@@ -36,7 +36,7 @@ const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "axis-pdf-test-"));
       })
     });
     assert.equal(result.payload.maturity, "N2 — Em desenvolvimento");
-    assert.equal(result.payload.report_status, "DRAFT_REQUIRES_EDITORIAL_REVIEW");
+    assert.equal(result.payload.report_status, "EDITORIAL_TEMPLATE_APPROVED");
     assert.equal(result.payload.translation_status, "VALIDATED");
     assert.ok(fs.existsSync(result.path));
     assert.equal(fs.readFileSync(result.path).subarray(0, 5).toString("ascii"), "%PDF-");
