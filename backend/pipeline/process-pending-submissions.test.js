@@ -2,64 +2,72 @@
 const assert = require("node:assert/strict");
 const { processPendingSubmissions } = require("./process-pending-submissions");
 
-(async () => {
-  const rows = [
-    Array(30).fill(""), // token is supplied in AE below
-    Array(30).fill("")
-  ];
-  rows[0][30] = "pending-token-0001";
-  rows[1][30] = "sent-token-000002";
-  const states = new Map([
-    ["pending-token-0001", { status: "PENDENTE" }],
-    ["sent-token-000002", { status: "ENVIADO" }]
-  ]);
+function fakeLock(initial) {
+  const states = new Map(Object.entries(initial).map(([id, status]) => [id, { status }]));
   const transitions = [];
-  const lockClient = {
+  return {
+    states, transitions,
     async get(id) { return { record: states.get(id) || null }; },
     async transition(id, next, metadata = {}) {
       transitions.push({ id, next, metadata });
-      const record = { ...states.get(id), status: next };
+      const current = states.get(id) || {};
+      if (current.status === "ENVIO_INICIADO" && next === "ENVIADO" && !metadata.resendMessageId) throw new Error("resendMessageId ausente");
+      const record = { ...current, ...metadata, status: next };
       states.set(id, record);
       return record;
     }
   };
-  const rendered = [];
+}
+const makeRow = id => { const row = Array(31).fill(""); row[27] = "cliente@example.com"; row[30] = id; return row; };
+const payload = { respondent_email: "cliente@example.com", company: "Empresa Teste", report_status: "EDITORIAL_TEMPLATE_APPROVED", translation_status: "VALIDATED" };
+
+(async () => {
+  const lock = fakeLock({ "pending-token-0001": "PENDENTE", "sent-token-000002": "ENVIADO" });
+  const sentCalls = [];
   const results = await processPendingSubmissions({
-    readRows: async () => rows,
-    lockClient,
-    renderReport: (row) => {
-      rendered.push(row[30]);
-      return { path: "/tmp/report.pdf", payload: { report_status: "DRAFT_REQUIRES_EDITORIAL_REVIEW" } };
-    }
+    readRows: async () => [makeRow("pending-token-0001"), makeRow("sent-token-000002")],
+    lockClient: lock,
+    renderReport: async () => ({ path: "/tmp/report.pdf", payload }),
+    emailClient: { async sendReport(args) { sentCalls.push(args); return { id: "re_123" }; } }
   });
-  assert.equal(rendered.length, 1);
-  assert.deepEqual(rendered, ["pending-token-0001"]);
-  assert.equal(results[0].status, "RELATORIO_GERADO");
-  assert.equal(results[0].reportStatus, "DRAFT_REQUIRES_EDITORIAL_REVIEW");
+  assert.equal(results[0].status, "ENVIADO");
+  assert.equal(results[0].providerMessageId, "re_123");
   assert.equal(results[1].status, "ENVIADO");
   assert.equal(results[1].skipped, true);
-  assert.deepEqual(transitions.map(item => item.next), ["PROCESSANDO", "RELATORIO_GERADO"]);
+  assert.equal(sentCalls.length, 1);
+  assert.deepEqual(lock.transitions.map(x => x.next), ["PROCESSANDO", "RELATORIO_GERADO", "ENVIO_INICIADO", "ENVIADO"]);
+  assert.equal(lock.states.get("pending-token-0001").resendMessageId, "re_123");
 
-  const failedState = new Map([["pending-token-0002", { status: "PENDENTE" }]]);
-  const failedTransitions = [];
+  const ambiguousLock = fakeLock({ "pending-token-0003": "PENDENTE" });
+  const ambiguous = await processPendingSubmissions({
+    readRows: async () => [makeRow("pending-token-0003")],
+    lockClient: ambiguousLock,
+    renderReport: async () => ({ path: "/tmp/report.pdf", payload }),
+    emailClient: { async sendReport() { throw new Error("timeout após POST"); } }
+  });
+  assert.equal(ambiguous[0].status, "REVISAO_MANUAL");
+  assert.equal(ambiguous[0].retryEligible, false);
+  assert.deepEqual(ambiguousLock.transitions.map(x => x.next), ["PROCESSANDO", "RELATORIO_GERADO", "ENVIO_INICIADO", "REVISAO_MANUAL"]);
+
+  const failedLock = fakeLock({ "pending-token-0004": "PENDENTE" });
   const failed = await processPendingSubmissions({
-    readRows: async () => { const row = Array(31).fill(""); row[30] = "pending-token-0002"; return [row]; },
-    lockClient: {
-      async get() { return { record: failedState.get("pending-token-0002") }; },
-      async transition(id, next, metadata = {}) {
-        failedTransitions.push({ next, metadata });
-        if (next === "ERRO" && metadata.failureBeforeSend !== true) throw new Error("flag ausente");
-        const state = { status: next, failure_before_send: metadata.failureBeforeSend === true };
-        failedState.set(id, state);
-        return state;
-      }
-    },
-    renderReport: () => { throw new Error("PDF indisponível"); }
+    readRows: async () => [makeRow("pending-token-0004")],
+    lockClient: failedLock,
+    renderReport: async () => { throw new Error("PDF indisponível"); },
+    emailClient: { async sendReport() { throw new Error("não deveria enviar"); } }
   });
   assert.equal(failed[0].status, "ERRO");
   assert.equal(failed[0].retryEligible, true);
-  assert.equal(failedTransitions[1].next, "ERRO");
-  assert.equal(failedTransitions[1].metadata.failureBeforeSend, true);
+  assert.deepEqual(failedLock.transitions.map(x => x.next), ["PROCESSANDO", "ERRO"]);
 
-  process.stdout.write("process-pending-submissions: pendentes, duplicidades e falhas pré-envio aprovados.\n");
+  const invalidLock = fakeLock({ "pending-token-0005": "PENDENTE" });
+  const invalid = await processPendingSubmissions({
+    readRows: async () => [makeRow("pending-token-0005")],
+    lockClient: invalidLock,
+    renderReport: async () => ({ path: "/tmp/report.pdf", payload: { ...payload, translation_status: "FAILED" } }),
+    emailClient: { async sendReport() { throw new Error("não deveria enviar"); } }
+  });
+  assert.equal(invalid[0].status, "ERRO");
+  assert.equal(invalidLock.transitions.some(x => x.next === "ENVIO_INICIADO"), false);
+  process.stdout.write("process-pending-submissions: envio, duplicidade, falha pré-envio e timeout ambíguo aprovados.\n");
 })().catch(error => { process.stderr.write(error.stack + "\n"); process.exitCode = 1; });
