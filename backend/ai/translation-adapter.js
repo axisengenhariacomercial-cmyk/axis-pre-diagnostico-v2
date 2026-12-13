@@ -10,7 +10,7 @@ function buildTranslationSource(report) {
   const executive = String(report.executive || "");
   const source_text = {
     executive_summary: executive,
-    operation_analysis: executive,
+    operation_analysis: (Array.isArray(report.axes) ? report.axes : []).map(([label, classification]) => label + ": " + classification).join("\\n"),
     main_attention_point: String(report.attention || ""),
     executive_direction: (Array.isArray(report.directions) ? report.directions : []).join("\n"),
     conclusion: String(report.validation || ""),
