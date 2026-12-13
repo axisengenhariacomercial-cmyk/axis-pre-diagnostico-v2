@@ -1,12 +1,12 @@
 # Mapeamento da planilha de respostas brutas — AXIS V2
 
-## Fonte
-Export textual da aba de respostas compartilhada pelo responsável do projeto em 04/12/2026. O cabeçalho exportado contém 31 colunas nomeadas, incluindo duas ocorrências de "Qual é o seu e-mail profissional?" e duas ocorrências de "Entre os desafios que você identificou, qual representa hoje a maior prioridade para sua empresa?".
+## Fonte e estrutura confirmadas
+A aba de respostas do Google Sheets foi conferida no ambiente real. O intervalo de integração é A:AE, com 31 colunas; a coluna AE contém o Token. O pipeline lê esse intervalo em modo somente leitura e o Worker grava novas respostas.
 
 ## Regra de integração
-A integração deve preservar a planilha existente. Não renomear, excluir ou reordenar colunas e não sobrescrever respostas históricas.
+Preservar a planilha existente. Não renomear, excluir ou reordenar colunas e não sobrescrever respostas históricas. A integração valida os 31 cabeçalhos esperados antes de operar.
 
-## Cabeçalhos nomeados na ordem recebida
+## Cabeçalhos na ordem recebida
 1. Seu nome
 2. Nome da Empresa
 3. CNPJ
@@ -40,8 +40,4 @@ A integração deve preservar a planilha existente. Não renomear, excluir ou re
 31. Token
 
 ## Observações
-- O texto exportado contém 31 campos nomeados no cabeçalho, seguidos por colunas vazias de formatação.
-- Os campos 28 e 29 são duplicidades do export do Typeform. As respostas históricas mostram que a segunda ocorrência do e-mail contém o endereço em vários registros, enquanto a primeira ocorrência aparece vazia; a prioridade também aparece preenchida na segunda ocorrência em registros nos quais a primeira está vazia.
-- Antes da implementação da API, conferir a contagem real de colunas da aba diretamente no Google Sheets e identificar o intervalo de destino. O export textual não substitui a leitura da estrutura viva da planilha.
-- O payload interno do AXIS V2 deve usar chaves estáveis (por exemplo, respondentName, companyName, email, q11…q27) e um adaptador explícito deve converter essas chaves para a ordem da planilha.
-- Não gravar diretamente por posição presumida sem validar o cabeçalho da aba em runtime ou contra um mapeamento versionado.
+O export do Typeform contém duplicidades dos campos de e-mail e prioridade. O mapeamento e a lógica do adaptador devem preservar a ordem efetiva da planilha e tratar as duas ocorrências conforme os dados recebidos, sem presumir que a primeira ocorrência esteja sempre preenchida.
