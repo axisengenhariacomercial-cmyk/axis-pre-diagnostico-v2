@@ -136,7 +136,14 @@ def make_pdf(case, output_dir):
         ("RIGHTPADDING",(0,0),(-1,-1),6), ("TOPPADDING",(0,0),(-1,-1),5),
         ("BOTTOMPADDING",(0,0),(-1,-1),5)
     ]))
-    story += [et, Spacer(1, 4*mm),
+    story += [et, Spacer(1, 3*mm)]
+    operation_analysis = translated.get("operation_analysis", "").strip() if case.get("translation_status") == "VALIDATED" else ""
+    if operation_analysis:
+        story.append(p("LEITURA DOS TRÊS EIXOS", "AXSubTitle3"))
+        for line in operation_analysis.splitlines():
+            if line.strip():
+                story.append(p(line.strip(), "AXBody3"))
+    story += [
               p("COMO INTERPRETAR", "AXSubTitle3"),
               p("O motor AXIS V2 aplica regras determinísticas às respostas para classificar os três eixos e a maturidade. A classificação não deve ser confundida com uma conclusão sobre causas, desempenho financeiro ou impacto operacional comprovado."),
               p(f"Versão do motor: {case.get('engine_version') or (case.get('fixed_results') or {}).get('engine_version') or 'não informada'}.", "AXSmall3"),
@@ -152,7 +159,7 @@ def make_pdf(case, output_dir):
         ]))
     story += [p("O QUE PRECISA SER VALIDADO", "AXSubTitle3"), p(case["validation"]),
               p("CONCLUSÃO E PRÓXIMO PASSO", "AXSubTitle3"),
-              p("O pré-diagnóstico organiza percepções e aponta onde aprofundar a análise. A auditoria completa deverá confrontar essas declarações com dados do funil, registros do CRM, rotinas, entrevistas e evidências de execução, antes de concluir causas, impactos e prioridades definitivas."),
+              p(translated.get("next_step", "").strip() if case.get("translation_status") == "VALIDATED" and translated.get("next_step", "").strip() else "O pré-diagnóstico organiza percepções e aponta onde aprofundar a análise. A auditoria completa deverá confrontar essas declarações com dados do funil, registros do CRM, rotinas, entrevistas e evidências de execução, antes de concluir causas, impactos e prioridades definitivas."),
               Spacer(1, 4*mm),
               p("IMPORTANTE", "AXSubTitle3"),
               p("Este documento é uma leitura preliminar produzida a partir das informações fornecidas pelo respondente. Não substitui uma auditoria comercial completa, não atesta a veracidade das respostas e não deve ser utilizado isoladamente como avaliação definitiva da empresa.", "AXSmall3")]
