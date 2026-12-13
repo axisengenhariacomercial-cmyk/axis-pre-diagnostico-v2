@@ -1,52 +1,33 @@
 # Decisão técnica — controle atômico por submissão
 
-**Status:** aprovado para implementação em homologação; ainda não implantado.
-**Escopo:** AXIS V2, branch `homologacao/real-020-pipeline`.
+**Status:** implementado no Worker e integrado ao pipeline AXIS V2.  
+**Escopo:** branch `integracao/main-axis-v2`, PR #2.
 
 ## Decisão
+Usar um Cloudflare Durable Object por token de submissão como autoridade do estado do processamento. O identificador do objeto é derivado do token. Requisições para o mesmo token são serializadas; tokens diferentes permanecem independentes.
 
-Usar um **Cloudflare Durable Object por token de submissão** como autoridade do estado do processamento. O identificador do objeto será derivado do token (por exemplo, `idFromName(token)`). Requisições para o mesmo token chegam à mesma instância e são serializadas pelo Durable Object; tokens diferentes permanecem independentes.
+O Google Sheets permanece como origem das respostas em A:AE. Não é usado como mecanismo de exclusão mútua.
 
-O Google Sheets continua sendo a origem das respostas e pode receber uma aba espelho chamada `Controle de Processamento`, mas não será o mecanismo de exclusão mútua. A leitura seguida de append no Sheets não é atômica e não pode garantir exclusividade sob concorrência.
+## Contrato implementado
+- Reivindicação atômica do token na entrada do formulário.
+- Consulta do estado por token.
+- Transições condicionadas ao estado esperado.
+- Persistência de status e datas de criação/atualização.
+- Endpoint interno autenticado para consulta e transições do pipeline.
 
-## Contrato mínimo do Durable Object
-
-- `claim(token, metadata)`: cria o registro inicial ou retorna o estado existente; apenas uma chamada pode adquirir a reivindicação inicial.
-- `transition(token, expectedStatus, nextStatus, metadata)`: alteração condicionada ao estado atual; rejeita transições concorrentes ou inválidas.
-- `get(token)`: consulta o estado persistido.
-- Persistir token, status, datas de criação/atualização, contador de tentativas, falha comprovadamente anterior ao envio, referência do PDF, ID Gmail e último erro.
-- Não oferecer operação genérica de sobrescrita de estado.
-- Não liberar automaticamente um token em `ENVIO_INICIADO`; resultado ambíguo de Gmail exige `REVISAO_MANUAL`.
-
-## Fluxo operacional
-
-1. A entrada identifica o token estável da submissão.
-2. O pipeline consulta/reivindica o estado no Durable Object antes de processar.
-3. Somente o vencedor da reivindicação segue para motor e geração do PDF.
-4. Cada etapa persiste a transição usando o estado esperado; conflito interrompe a execução.
-5. Antes do Gmail, persistir `ENVIO_INICIADO`.
-6. Após confirmação do Gmail, persistir `ENVIADO` e o `gmailMessageId`.
-7. Timeout ou falha após iniciar a chamada Gmail vai para `REVISAO_MANUAL`, nunca para retentativa automática.
+## Fluxo
+1. O Worker recebe a submissão e reivindica o token.
+2. Grava a linha na planilha.
+3. Após confirmação da gravação, marca o token como `PENDENTE`.
+4. O pipeline consulta o estado antes de processar.
+5. Antes do envio, persiste `ENVIO_INICIADO`; após confirmação do Resend, persiste `ENVIADO`.
+6. Resultado ambíguo após iniciar envio é encaminhado para `REVISAO_MANUAL`, sem retentativa automática.
 
 ## Proteção contra histórico
-
-O pipeline também deverá exigir `PROCESSING_CUTOFF` (ISO 8601) e ignorar submissões anteriores ao marco, exceto tokens de teste explicitamente autorizados. O corte precisa ser definido e registrado antes de qualquer execução agendada.
-
-## Implantação pendente
-
-1. Criar o Durable Object class e binding no Worker.
-2. Adicionar a migration correspondente em `worker/wrangler.toml`.
-3. Testar concorrência com múltiplas requisições simultâneas para o mesmo token e tokens distintos.
-4. Validar persistência após reinicialização/novo deploy.
-5. Integrar o pipeline ao contrato de estados.
-6. Só então avaliar o espelho na aba `Controle de Processamento`.
-
-A criação do namespace/binding e o deploy dependem do ambiente Cloudflare e devem ser feitos/confirmados no ambiente de homologação. Não presumir que o binding exista apenas porque o código foi versionado.
+O pipeline exige `PROCESSING_STARTS_AT` em ISO 8601 com fuso explícito. Compara o marco com `created_at` persistido no Durable Object. Somente tokens `PENDENTE` criados no marco ou depois dele são elegíveis. Registros históricos anteriores ao marco não são processados.
 
 ## Guardrails
-
-- Não enviar e-mails reais durante testes.
-- Envio desativado por padrão.
-- Não processar respostas históricas.
 - Não alterar a aba de respostas A:AE.
-- Não fazer merge em `main`, deploy de produção ou ativação de Gmail sem aprovação explícita.
+- Não processar submissões anteriores ao marco temporal.
+- Não repetir envio de resultado ambíguo; reconciliar com o Resend e encaminhar para revisão.
+- Não fazer merge em `main`, deploy ou ativação operacional sem aprovação explícita.
