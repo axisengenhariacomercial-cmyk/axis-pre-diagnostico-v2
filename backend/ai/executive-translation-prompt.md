@@ -51,3 +51,7 @@ Retorne somente JSON válido, sem Markdown, explicações ou comentários, neste
 }
 
 Não invente um bloco que não exista na origem. Se um bloco opcional não for fornecido, retorne string vazia para ele. Não inclua novos campos.
+
+
+## Regra adicional para o PDF
+O bloco `executive_direction` deve retornar exatamente três itens, cada um em uma linha separada, preservando a ordem e o conteúdo dos três direcionamentos recebidos. Não una itens, não crie um quarto item e não omita nenhum.
