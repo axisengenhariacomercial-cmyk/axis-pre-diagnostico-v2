@@ -15,7 +15,7 @@ export async function handleProcessingControl(request,env){
     const statuses=["PROCESSANDO","RELATORIO_GERADO","ENVIO_INICIADO","ENVIADO","ERRO","REVISAO_MANUAL"];
     if(!statuses.includes(String(body.nextStatus||"")))return respond({ok:false,error:"Status de destino inválido."},400);
     if(body.reason!=null&&String(body.reason).length>500)return respond({ok:false,error:"Motivo excede 500 caracteres."},400);
-    if(body.gmailMessageId!=null&&String(body.gmailMessageId).length>300)return respond({ok:false,error:"Identificador Gmail inválido."},400);
+    if(body.resendMessageId!=null&&String(body.resendMessageId).length>300)return respond({ok:false,error:"Identificador Resend inválido."},400);
   }
   try{
     const stub=env.SUBMISSION_LOCK.get(env.SUBMISSION_LOCK.idFromName(token));
