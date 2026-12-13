@@ -1,10 +1,10 @@
-name: AXIS V2 — processamento manual de relatórios
+name: AXIS V2 — geração e envio automático de relatórios
 
 on:
   workflow_dispatch:
     inputs:
       confirm_processing:
-        description: "Confirmo que desejo processar submissões pendentes e gerar PDFs."
+        description: "Confirmo que desejo processar submissões pendentes, gerar PDFs e enviar os relatórios."
         required: true
         type: boolean
         default: false
@@ -27,7 +27,7 @@ jobs:
       GOOGLE_SHEETS_GID: "1488469812"
       PROCESSING_CONTROL_ENDPOINT: ${{ secrets.PROCESSING_CONTROL_ENDPOINT }}
       PROCESSING_CONTROL_TOKEN: ${{ secrets.PROCESSING_CONTROL_TOKEN }}
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}\n      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}\n      RESEND_FROM_EMAIL: ${{ vars.RESEND_FROM_EMAIL }}\n      RESEND_COPY_EMAIL: ${{ vars.RESEND_COPY_EMAIL }}\n      REPLY_TO_EMAIL: ${{ vars.REPLY_TO_EMAIL }}\n      WHATSAPP_URL: ${{ vars.WHATSAPP_URL }}
       OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
       PYTHON: python
       AXIS_PDF_OUTPUT_DIR: dist/axis-pdfs
@@ -55,12 +55,12 @@ jobs:
           test -n "$GOOGLE_SERVICE_ACCOUNT_JSON" || { echo "Falta GOOGLE_SERVICE_ACCOUNT_JSON"; exit 1; }
           test -n "$PROCESSING_CONTROL_ENDPOINT" || { echo "Falta PROCESSING_CONTROL_ENDPOINT"; exit 1; }
           test -n "$PROCESSING_CONTROL_TOKEN" || { echo "Falta PROCESSING_CONTROL_TOKEN"; exit 1; }
-          test -n "$OPENAI_API_KEY" || { echo "Falta OPENAI_API_KEY"; exit 1; }
+          test -n "$OPENAI_API_KEY" || { echo "Falta OPENAI_API_KEY"; exit 1; }\n          test -n "$RESEND_API_KEY" || { echo "Falta RESEND_API_KEY"; exit 1; }
           test -n "$OPENAI_MODEL" || { echo "Falta variável OPENAI_MODEL"; exit 1; }
           node --version
           python --version
 
-      - name: Processar submissões pendentes e gerar PDFs
+      - name: Processar submissões pendentes, gerar PDFs e enviar e-mails
         run: node backend/pipeline/process-pending-submissions.js
 
       - name: Disponibilizar PDFs gerados para revisão
