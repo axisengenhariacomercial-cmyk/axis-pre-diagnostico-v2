@@ -23,6 +23,6 @@ assert.equal(report.directions.length, 3);
 assert.match(report.executive, /exclusivamente nas respostas declaradas/);
 assert.match(report.executive, /N2 — Em desenvolvimento/);
 assert.match(report.attention, /Eixo 2 — Indicadores e gestão/);
-assert.equal(report.report_status, "DRAFT_REQUIRES_EDITORIAL_REVIEW");
+assert.equal(report.report_status, "EDITORIAL_TEMPLATE_APPROVED");
 assert.equal(report.source_answers.q20, "Não");
-console.log("Payload de relatório AXIS: REAL-020 estruturado; conteúdo marcado para revisão editorial.");
+console.log("Payload de relatório AXIS: REAL-020 estruturado; modelo editorial aprovado e pronto para tradução.");
