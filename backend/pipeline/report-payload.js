@@ -74,7 +74,7 @@ function buildReportPayload(row) {
     engine_version: fixed.engine_version,
     source_answers: processed.source_answers,
     fixed_results: fixed,
-    report_status: "DRAFT_REQUIRES_EDITORIAL_REVIEW"
+    report_status: "EDITORIAL_TEMPLATE_APPROVED"
   };
 }
 
