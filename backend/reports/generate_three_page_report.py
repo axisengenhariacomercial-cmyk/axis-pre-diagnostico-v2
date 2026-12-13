@@ -63,6 +63,15 @@ def validate(case):
 
 def make_pdf(case, output_dir):
     validate(case)
+    translated = case.get("translated_text") or {}
+    if case.get("translation_status") == "VALIDATED":
+        case = dict(case)
+        case["executive"] = translated.get("executive_summary", case["executive"])
+        case["attention"] = translated.get("main_attention_point", case["attention"])
+        case["directions"] = translated.get("executive_direction", "").splitlines()
+        case["validation"] = translated.get("conclusion", case["validation"])
+        if len(case["directions"]) != 3:
+            raise ValueError("A tradução executiva deve preservar exatamente três direcionamentos.")
     company_slug = re.sub(r"[^A-Za-z0-9]+", "-", case["company"]).strip("-") or "empresa"
     case_slug = re.sub(r"[^A-Za-z0-9_-]+", "-", str(case["id"]))
     path = output_dir / f"AXIS_Pre-Diagnostico_{case_slug}_{company_slug}.pdf"
