@@ -21,7 +21,7 @@ assert.equal(JSON.stringify(source).includes(report.company), false);
 assert.equal(JSON.stringify(source).includes("Processo parcial"), false);
 const translated = {
   case_id: source.case_id, company: source.company, fixed_results: source.fixed_results,
-  translated_text: Object.fromEntries(TEXT_FIELDS.map(field => [field, "Texto revisado fielmente: " + field]))
+  translated_text: Object.fromEntries(TEXT_FIELDS.map(field => [field, field === "executive_direction" ? "Validar processo.\\nExaminar indicadores.\\nInvestigar equipe." : "Texto revisado fielmente: " + field]))
 };
 const applied = applyValidatedTranslation(report, translated);
 assert.equal(applied.translation_status, "VALIDATED");
