@@ -17,15 +17,29 @@ const row = [
   "", "", "", "", "", "teste@example.com", "", "11/12/2026, 17:05:11",
   "8205ebf1-5aa2-4ce6-a702-e4074f04790d"
 ];
-
 const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "axis-pdf-test-"));
-try {
-  const result = renderReportFromSheetRow(row, { outputDir });
-  assert.equal(result.payload.maturity, "N2 — Em desenvolvimento");
-  assert.equal(result.payload.report_status, "DRAFT_REQUIRES_EDITORIAL_REVIEW");
-  assert.ok(fs.existsSync(result.path));
-  assert.equal(fs.readFileSync(result.path).subarray(0, 5).toString("ascii"), "%PDF-");
-  console.log("Integração motor → payload → gerador PDF: arquivo criado e validado como PDF.");
-} finally {
-  fs.rmSync(outputDir, { recursive: true, force: true });
-}
+(async () => {
+  try {
+    const result = await renderReportFromSheetRow(row, {
+      outputDir,
+      translateReport: async payload => ({
+        ...payload,
+        translation_status: "VALIDATED",
+        translated_text: {
+          executive_summary: payload.executive,
+          operation_analysis: "Análise baseada nas respostas declaradas.",
+          main_attention_point: payload.attention,
+          executive_direction: payload.directions.join("\n"),
+          conclusion: payload.validation,
+          next_step: "Aprofundar a análise na auditoria comercial."
+        }
+      })
+    });
+    assert.equal(result.payload.maturity, "N2 — Em desenvolvimento");
+    assert.equal(result.payload.report_status, "DRAFT_REQUIRES_EDITORIAL_REVIEW");
+    assert.equal(result.payload.translation_status, "VALIDATED");
+    assert.ok(fs.existsSync(result.path));
+    assert.equal(fs.readFileSync(result.path).subarray(0, 5).toString("ascii"), "%PDF-");
+    process.stdout.write("Integração motor → tradução validada → PDF: OK.\n");
+  } finally { fs.rmSync(outputDir, { recursive: true, force: true }); }
+})().catch(error => { process.stderr.write(error.stack + "\n"); process.exitCode = 1; });
