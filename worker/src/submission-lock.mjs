@@ -75,8 +75,8 @@ export class SubmissionLock {
         if (current.status === "PROCESSANDO" && next === "ERRO" && body.failureBeforeSend !== true) {
           return Response.json({ error: "Erro só pode ser reprocessável quando a falha anterior ao envio estiver comprovada." }, { status: 409 });
         }
-        if (current.status === "ENVIO_INICIADO" && next === "ENVIADO" && !String(body.gmailMessageId || "").trim()) {
-          return Response.json({ error: "Confirmação de envio exige gmailMessageId." }, { status: 400 });
+        if (current.status === "ENVIO_INICIADO" && next === "ENVIADO" && !String(body.resendMessageId || "").trim()) {
+          return Response.json({ error: "Confirmação de envio exige resendMessageId." }, { status: 400 });
         }
         if (next === "REVISAO_MANUAL" && !String(body.reason || "").trim()) {
           return Response.json({ error: "Revisão manual exige motivo." }, { status: 400 });
