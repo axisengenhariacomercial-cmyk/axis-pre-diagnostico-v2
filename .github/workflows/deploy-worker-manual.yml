@@ -6,7 +6,7 @@ on:
       source_ref:
         description: "Branch/commit validado que será publicado"
         required: true
-        default: "homologacao/real-020-pipeline"
+        default: "main"
         type: string
       confirm_production_deploy:
         description: "Confirma publicação do Worker de produção?"
