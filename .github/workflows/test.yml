@@ -58,5 +58,7 @@ jobs:
         run: node worker/src/submission-lock.test.mjs
       - name: Testar integração motor → PDF
         run: node backend/pipeline/render-report.test.js
+      - name: Testar cliente de e-mail Resend
+        run: node backend/pipeline/resend-email-client.test.js
       - name: Testar PDF de três páginas
         run: python -m unittest discover -s backend/reports -p "test_*.py"
