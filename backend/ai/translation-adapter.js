@@ -5,10 +5,12 @@ function buildTranslationSource(report) {
   if (!report || !report.id || !report.company || !report.fixed_results) {
     throw new Error("Payload do relatório incompleto para tradução executiva.");
   }
+  // Enviar à IA somente textos determinísticos já preparados pelo motor.
+  // Respostas brutas, identificador da submissão e nome da empresa permanecem locais.
+  const executive = String(report.executive || "");
   const source_text = {
-    executive_summary: String(report.executive || ""),
-    operation_analysis: String((report.source_answers && Object.entries(report.source_answers)
-      .map(([key, value]) => key + ": " + value).join("; ")) || ""),
+    executive_summary: executive,
+    operation_analysis: executive,
     main_attention_point: String(report.attention || ""),
     executive_direction: (Array.isArray(report.directions) ? report.directions : []).join("\n"),
     conclusion: String(report.validation || ""),
@@ -17,7 +19,12 @@ function buildTranslationSource(report) {
   for (const field of TEXT_FIELDS) {
     if (!source_text[field].trim()) throw new Error("Texto de origem ausente: " + field);
   }
-  return { case_id: String(report.id), company: String(report.company), fixed_results: report.fixed_results, source_text };
+  return {
+    case_id: "AXIS-TRANSLATION",
+    company: "Empresa avaliada",
+    fixed_results: report.fixed_results,
+    source_text
+  };
 }
 
 function applyValidatedTranslation(report, translated) {
