@@ -2,45 +2,44 @@
 
 ## Componentes
 - GitHub Pages: formulário estático.
-- Cloudflare Worker: valida submissões e grava respostas no Google Sheets.
-- Cloudflare Durable Object: controle durável e serializado do ciclo por token.
-- Google Sheets: respostas originais, preservadas no intervalo A:AE.
-- GitHub Actions: testes automatizados; o processamento real ainda depende de execução manual/configuração operacional.
-- Motor determinístico AXIS: classifica eixos e maturidade conforme a matriz oficial.
-- Gerador de PDF: produz relatório preliminar para revisão editorial.
+- Cloudflare Worker `axis-pre-diagnostico-api`: valida submissões, reivindica tokens e grava respostas no Google Sheets.
+- Cloudflare Durable Object `SubmissionLock`: estado durável e serializado por token.
+- Google Sheets: respostas originais preservadas em A:AE.
+- GitHub Actions: testes automatizados e workflow de processamento de novas submissões.
+- Pipeline Node.js: consulta planilha em modo somente leitura, valida estado e corte temporal, executa motor AXIS, tradução executiva, geração de PDF e envio via Resend.
+- Resend: envio do relatório ao respondente, com cópia e Reply-To institucionais.
 
 ## Fluxo implementado
 1. Respondente envia o formulário ao Worker.
-2. Worker valida origem, campos e cabeçalhos.
-3. Worker reivindica atomicamente o token no Durable Object.
-4. Worker verifica a coluna Token como salvaguarda adicional e grava a linha na planilha.
-5. Após confirmar a gravação, o Durable Object passa o token para PENDENTE.
-6. O pipeline lê a planilha em modo somente leitura e consulta o estado do token.
-7. Somente tokens PENDENTE avançam para PROCESSANDO.
-8. O motor classifica a submissão e o gerador cria um PDF preliminar.
-9. O estado passa para RELATORIO_GERADO. O PDF permanece DRAFT_REQUIRES_EDITORIAL_REVIEW.
+2. Worker valida origem, campos e cabeçalhos, reivindica o token no Durable Object e grava a linha na planilha.
+3. Após confirmar a gravação, o Durable Object passa o token para `PENDENTE`.
+4. O pipeline consulta os registros da planilha e o estado de cada token no Durable Object.
+5. Só considera tokens `PENDENTE` cujo `created_at` seja igual ou posterior a `PROCESSING_STARTS_AT`.
+6. O pipeline executa análise determinística, valida a tradução executiva e o status editorial, gera PDF de três páginas e envia por Resend.
+7. O ciclo de estado esperado é `PENDENTE → PROCESSANDO → RELATORIO_GERADO → ENVIO_INICIADO → ENVIADO`.
 
 ## Estados e proteção
-- REGISTRO_EM_ANDAMENTO: token reivindicado; gravação ainda não confirmada.
-- PENDENTE: linha gravada e elegível ao processamento.
-- PROCESSANDO: execução exclusiva do pipeline.
-- RELATORIO_GERADO: PDF preliminar validado.
-- ENVIO_INICIADO / ENVIADO: estados previstos para uma futura integração Gmail, ainda não ativada.
-- ERRO: falha comprovadamente anterior ao envio; retentativa exige autorização explícita.
-- REVISAO_MANUAL: estado terminal para situações ambíguas, duplicidade detectada ou necessidade de conferência.
-- O Durable Object serializa as transições por token. A coluna Token na planilha é uma segunda salvaguarda, não substitui o controle atômico.
+- `REGISTRO_EM_ANDAMENTO`: token reivindicado; gravação ainda não confirmada.
+- `PENDENTE`: linha gravada e aguardando processamento.
+- `PROCESSANDO`: execução exclusiva do pipeline.
+- `RELATORIO_GERADO`: PDF gerado e validado.
+- `ENVIO_INICIADO`: chamada de envio iniciada.
+- `ENVIADO`: envio confirmado pelo Resend.
+- `ERRO`: falha comprovadamente anterior ao envio; retentativa exige autorização explícita.
+- `REVISAO_MANUAL`: estado de segurança para resultado ambíguo ou necessidade de conferência.
+- A coluna Token (AE) é salvaguarda adicional; não substitui a exclusão mútua do Durable Object.
+
+## Corte temporal
+`PROCESSING_STARTS_AT` é obrigatório e deve ser ISO 8601 com fuso explícito em UTC. O pipeline compara esse marco com `created_at` do Durable Object, não com o texto de data da planilha. Registros anteriores ao marco, tokens desconhecidos e estados diferentes de `PENDENTE` são ignorados. A variável permanece ausente até autorização para iniciar a operação.
 
 ## Segurança
-- Service Account e PROCESSING_CONTROL_TOKEN ficam em secrets, nunca no repositório ou frontend.
-- O endpoint interno /internal/processing exige Bearer token e permite apenas get/transition; não permite claim.
-- A chave Google usada pelo pipeline tem escopo somente leitura. O Worker usa escopo de escrita para registrar submissões.
-- CORS não substitui autenticação nem proteção antiabuso. Turnstile e rate limiting ainda são necessários antes da divulgação pública.
-- O processamento não deve ler ou processar registros históricos sem controle PENDENTE. Tokens desconhecidos são ignorados.
+- Credenciais e tokens ficam em GitHub Secrets/Cloudflare Secrets, nunca no repositório ou frontend.
+- O endpoint interno `/internal/processing` exige Bearer token e permite consulta/transições autorizadas.
+- A credencial Google do pipeline usa escopo somente leitura; o Worker usa escopo de escrita para registrar submissões.
+- CORS não substitui autenticação nem proteção antiabuso. Revisar rate limiting/Turnstile antes de divulgação pública ampla.
 
 ## Situação operacional
-- Código do Worker, Durable Object, endpoint interno, cliente Google Sheets read-only, cliente de controle e orquestrador motor→PDF implementados e testados na branch de homologação.
-- Publicação do Worker, migração do Durable Object e configuração dos secrets no Cloudflare não foram confirmadas.
-- PROCESSING_CONTROL_TOKEN e credenciais Google do pipeline precisam ser configurados nos ambientes apropriados antes do teste real.
-- Não existe workflow agendado ou disparo automático ativo.
-- OpenAI e Gmail permanecem desativados. Nenhum relatório é enviado.
-- A PR permanece em rascunho; não mesclar em main nem publicar em produção sem aprovação explícita.
+- Worker, binding Durable Object, endpoint interno e secrets foram configurados no ambiente Cloudflare conforme conferências realizadas.
+- O workflow de processamento está versionado e agenda execução a cada cinco minutos; no branch de PR, o agendamento não opera como workflow do branch padrão. O processamento falha de forma fechada enquanto `PROCESSING_STARTS_AT` estiver ausente.
+- O envio real via Resend está implementado, mas a homologação ponta a ponta ainda precisa validar destinatário, PDF, entrega, cópia e resposta ao Reply-To.
+- PR #2 permanece em rascunho. Não mesclar, publicar ou ativar sem autorização explícita.
