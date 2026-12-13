@@ -36,8 +36,8 @@ async function json(lock, body) { return (await call(lock, body)).json(); }
   assert.equal((await json(lock, { action: "transition", nextStatus: "PROCESSANDO" })).status, "PROCESSANDO");
   assert.equal((await json(lock, { action: "transition", nextStatus: "RELATORIO_GERADO" })).status, "RELATORIO_GERADO");
   assert.equal((await json(lock, { action: "transition", nextStatus: "ENVIO_INICIADO" })).status, "ENVIO_INICIADO");
-  assert.equal((await call(lock, { action: "transition", nextStatus: "ENVIADO" })).status, 400, "envio exige ID Gmail");
-  assert.equal((await json(lock, { action: "transition", nextStatus: "ENVIADO", gmailMessageId: "gmail-msg-1" })).status, "ENVIADO");
+  assert.equal((await call(lock, { action: "transition", nextStatus: "ENVIADO", gmailMessageId: "legacy-id" })).status, 400, "envio exige ID Resend");
+  assert.equal((await json(lock, { action: "transition", nextStatus: "ENVIADO", resendMessageId: "re_123", recipient: "cliente@example.com" })).status, "ENVIADO");
   assert.equal((await json(lock, { action: "transition", nextStatus: "PROCESSANDO" })).error, "Transição não permitida.");
 
   const retry = new SubmissionLock(makeContext());
@@ -56,7 +56,7 @@ async function json(lock, body) { return (await call(lock, body)).json(); }
   await json(uncertain, { action: "transition", nextStatus: "RELATORIO_GERADO" });
   await json(uncertain, { action: "transition", nextStatus: "ENVIO_INICIADO" });
   assert.equal((await json(uncertain, { action: "transition", nextStatus: "REVISAO_MANUAL" })).error.includes("motivo"), true);
-  assert.equal((await json(uncertain, { action: "transition", nextStatus: "REVISAO_MANUAL", reason: "Timeout após requisição Gmail" })).status, "REVISAO_MANUAL");
+  assert.equal((await json(uncertain, { action: "transition", nextStatus: "REVISAO_MANUAL", reason: "Timeout após requisição Resend" })).status, "REVISAO_MANUAL");
   assert.equal((await json(uncertain, { action: "transition", nextStatus: "ENVIO_INICIADO" })).error, "Transição não permitida.");
 
   const other = new SubmissionLock(makeContext());
