@@ -15,7 +15,7 @@ const translated = {
   fixed_results: source.fixed_results,
   translated_text: {
     executive_summary: "Resumo claro", operation_analysis: "Análise clara",
-    main_attention_point: "Atenção clara", executive_direction: "Direções claras",
+    main_attention_point: "Atenção clara", executive_direction: "Direção 1.\\nDireção 2.\\nDireção 3.",
     conclusion: "Limites claros", next_step: "Próximo passo claro"
   }
 };
