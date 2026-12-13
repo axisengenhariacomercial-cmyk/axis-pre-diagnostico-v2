@@ -1,35 +1,31 @@
 # Controle de processamento e envio — AXIS V2
 
 ## Unidade de controle
-Cada submissão é identificada pelo Token (coluna AE da aba de respostas). Um token novo representa uma nova solicitação, mesmo que CNPJ ou e-mail já tenham aparecido. CNPJ e e-mail não são chaves de bloqueio.
+Cada submissão é identificada pelo Token (coluna AE). Um token novo representa uma nova solicitação, mesmo que CNPJ ou e-mail já tenham aparecido. CNPJ e e-mail não são chaves de bloqueio.
 
 ## Armazenamento e concorrência
-O controle operacional é mantido em um Cloudflare Durable Object por token; não depende de uma aba adicional na planilha. O Durable Object serializa as operações de leitura, validação e gravação de estado.
-
-A planilha mantém sua estrutura A:AE. O pipeline usa credencial Google com escopo somente leitura. O Worker usa a credencial de escrita para inserir respostas.
+O controle operacional é mantido em um Cloudflare Durable Object por token. O Durable Object serializa leitura e transições de estado. A planilha mantém sua estrutura A:AE; o pipeline usa credencial Google somente leitura e o Worker usa credencial de escrita para inserir respostas.
 
 ## Estados implementados
-1. REGISTRO_EM_ANDAMENTO: token reivindicado antes da gravação.
-2. PENDENTE: gravação confirmada; elegível ao pipeline.
-3. PROCESSANDO: pipeline reivindicou a submissão.
-4. RELATORIO_GERADO: PDF preliminar gerado e validado.
-5. ENVIO_INICIADO: reservado para futura etapa de envio.
-6. ENVIADO: reservado para confirmação futura do Gmail com ID da mensagem.
-7. ERRO: falha comprovadamente anterior ao envio; retentativa exige retryApproved=true.
-8. REVISAO_MANUAL: estado terminal; exige conferência humana e bloqueia retentativa automática.
+1. `REGISTRO_EM_ANDAMENTO`: token reivindicado antes da gravação.
+2. `PENDENTE`: gravação confirmada; aguardando pipeline.
+3. `PROCESSANDO`: pipeline reivindicou a submissão.
+4. `RELATORIO_GERADO`: PDF gerado e validado.
+5. `ENVIO_INICIADO`: chamada ao provedor de envio iniciada.
+6. `ENVIADO`: envio confirmado pelo Resend.
+7. `ERRO`: falha comprovadamente anterior ao envio; retentativa exige autorização explícita.
+8. `REVISAO_MANUAL`: estado de segurança para resultado ambíguo; bloqueia retentativa automática.
 
 ## Regras
-- A reivindicação inicial é atômica por token. Uma segunda requisição concorrente não inicia outra gravação.
-- A consulta à coluna AE é uma salvaguarda adicional para tokens que já estejam na planilha.
-- Se o token já existir na planilha, a nova ocorrência é marcada REVISAO_MANUAL e não entra na fila PENDENTE. Isso evita associar uma submissão duplicada a uma linha histórica.
-- Se a gravação da planilha ou a confirmação do estado ficar incerta, o token é bloqueado para revisão; não reenviar automaticamente.
-- O pipeline ignora tokens sem registro de controle e estados diferentes de PENDENTE. Assim, registros históricos anteriores à ativação não são processados por acidente.
-- Apenas PROCESSANDO pode ir para ERRO, e somente com falha anterior ao envio comprovada.
-- ERRO só pode voltar a PROCESSANDO com autorização explícita.
-- ENVIADO e REVISAO_MANUAL são estados terminais.
+- A reivindicação inicial é atômica por token.
+- A consulta à coluna AE é salvaguarda adicional contra duplicidade.
+- Se o token já existir na planilha, a ocorrência duplicada é encaminhada para revisão e não cria nova linha.
+- Se a gravação ou confirmação de estado ficar incerta, o token é bloqueado para revisão; não reenviar automaticamente.
+- O pipeline ignora tokens sem registro de controle e estados diferentes de `PENDENTE`.
+- O pipeline exige `PROCESSING_STARTS_AT` e compara o marco UTC com `created_at` do Durable Object. Submissões anteriores ao marco não são elegíveis.
+- Apenas falha comprovadamente anterior à chamada de envio pode ir para `ERRO`; a retentativa requer autorização.
+- Falha/timeout após início de envio com resultado não confirmado vai para `REVISAO_MANUAL`; reconciliar no Resend antes de qualquer ação.
+- `ENVIADO` e `REVISAO_MANUAL` não são reprocessados automaticamente.
 
-## Limites atuais
-- O pipeline gera somente PDF preliminar, com status DRAFT_REQUIRES_EDITORIAL_REVIEW.
-- Não há integração Gmail ativa nem envio automático.
-- Não há execução agendada. A primeira homologação deve ser manual e controlada.
-- A publicação do Worker, a migração do Durable Object e os secrets ainda precisam ser verificados no ambiente Cloudflare.
+## Operação
+O workflow está configurado para execução agendada a cada cinco minutos e também permite disparo manual. Ambos exigem `PROCESSING_STARTS_AT`; enquanto a variável estiver ausente, a execução encerra antes do processamento. O envio via Resend está implementado; não presumir homologação de entrega até concluir o teste controlado.
