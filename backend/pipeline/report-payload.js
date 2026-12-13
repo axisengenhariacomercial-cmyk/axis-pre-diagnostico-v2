@@ -47,9 +47,7 @@ function buildReportPayload(row) {
       ". Essas classificações devem ser lidas em conjunto com as respostas declaradas e não comprovam, isoladamente, causas ou impactos."
     : "Nas classificações dos eixos, o motor não identificou dimensões classificadas como fragilidade, inconclusivas, tensão ou atenção. A leitura permanece preliminar e depende da validação das respostas e evidências da operação.";
 
-  const directions = attentionAxes.length
-    ? attentionAxes.map(item => DIRECTIONS[item.key])
-    : Object.values(DIRECTIONS);
+  const directions = Object.values(DIRECTIONS);
 
   const validation = [
     "As classificações, a maturidade e a confiabilidade são resultados determinísticos do motor AXIS V2 e não podem ser alterados pela camada de tradução executiva.",
