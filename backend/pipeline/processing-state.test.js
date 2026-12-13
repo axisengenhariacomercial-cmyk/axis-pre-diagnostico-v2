@@ -15,8 +15,8 @@ assert.throws(() => transition(null, STATUS.PROCESSING), /Transição não permi
 assert.equal(transition({ status: STATUS.PENDING, token: "t1" }, STATUS.PROCESSING).status, STATUS.PROCESSING);
 assert.equal(transition({ status: STATUS.PROCESSING }, STATUS.REPORT_READY).status, STATUS.REPORT_READY);
 assert.equal(transition({ status: STATUS.REPORT_READY }, STATUS.SEND_STARTED).status, STATUS.SEND_STARTED);
-assert.throws(() => transition({ status: STATUS.SEND_STARTED }, STATUS.SENT), /gmailMessageId/);
-assert.equal(transition({ status: STATUS.SEND_STARTED }, STATUS.SENT, { gmailMessageId: "msg-123" }).gmail_message_id, "msg-123");
+assert.throws(() => transition({ status: STATUS.SEND_STARTED }, STATUS.SENT), /resendMessageId/);
+assert.equal(transition({ status: STATUS.SEND_STARTED }, STATUS.SENT, { resendMessageId: "resend-123", recipient: "cliente@example.com" }).resend_message_id, "resend-123");
 assert.throws(() => transition({ status: STATUS.SEND_STARTED }, STATUS.MANUAL_REVIEW), /motivo/);
 assert.equal(transition({ status: STATUS.SEND_STARTED }, STATUS.MANUAL_REVIEW, { reason: "Timeout após requisição" }).status, STATUS.MANUAL_REVIEW);
 assert.throws(() => transition({ status: STATUS.PROCESSING }, STATUS.ERROR), /comprovada/);
