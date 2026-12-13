@@ -8,7 +8,7 @@ const source = {
   fixed_results: { maturity: "N2", reliability: "Média", axes: { e1: "Em desenvolvimento", e2: "Frágil", e3: "Fragilidade relevante" } },
   source_text: {}
 };
-const translatedText = Object.fromEntries(TEXT_FIELDS.map(k => [k, k === "executive_direction" ? "Direção 1.\\nDireção 2.\\nDireção 3." : "Texto reescrito fielmente."]));
+const translatedText = Object.fromEntries(TEXT_FIELDS.map(k => [k, k === "executive_direction" ? "Direção 1.\nDireção 2.\nDireção 3." : "Texto reescrito fielmente."]));
 const good = { case_id: source.case_id, company: source.company, fixed_results: source.fixed_results, translated_text: translatedText };
 assert.equal(validateTranslation(source, good).valid, true);
 
