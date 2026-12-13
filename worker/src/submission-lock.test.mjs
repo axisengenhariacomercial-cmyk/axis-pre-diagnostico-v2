@@ -48,4 +48,5 @@ assert.equal(confirmed.status, 200);
 const saved = await (await invoke({ action: "get" })).json();
 assert.equal(saved.record.resend_message_id, "re_123");
 assert.equal(saved.record.provider, "resend");
-\nconsole.log("Worker Durable Object tests passed.");
+
+console.log("Worker Durable Object tests passed.");
