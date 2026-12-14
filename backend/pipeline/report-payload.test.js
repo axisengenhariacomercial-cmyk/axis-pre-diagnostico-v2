@@ -73,7 +73,7 @@ assert.match(report022.directions[1], /definições, origem, atualização e con
 assert.match(report022.directions[2], /distribuição de vendas e oportunidades por vendedor/i);
 assert.match(report022.executive, /coexistência de duas percepções/);
 assert.match(report022.executive, /não comprovam dependência operacional/);
-assert.match(report022.attention, /não é possível concluir/);
+assert.match(report022.executive, /não permitem afirmar causas ou impactos/);
 assert.match(report022.directions[0], /motivo de encerramento/);
 assert.match(report022.directions[1], /cadência de análise/);
 assert.match(report022.directions[2], /sem presumir dependência/);
