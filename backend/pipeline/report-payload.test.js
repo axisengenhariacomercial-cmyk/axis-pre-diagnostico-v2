@@ -101,7 +101,7 @@ assert.doesNotMatch(report022.attention, /fragilidade relevante|inconclusiva/i);
 assert.match(report022.executive, /diferença entre eficiência percebida e desempenho/i);
 assert.match(report022.executive, /ponto cego/i);
 assert.match(report022.executive, /Cinco frentes de desafio|5 frentes de desafio/i);
-assert.match(report022.attention, /não demonstra controle consistente/i);
+assert.match(report022.attention, /não demonstra controle sobre a continuidade das oportunidades/i);
 assert.match(report022.attention, /há sistema e informação/i);
 assert.match(report022.directions[2], /processo coletivo|desempenhos individuais/i);
 
