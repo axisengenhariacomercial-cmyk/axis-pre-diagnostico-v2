@@ -18,7 +18,7 @@ function buildTranslationSource(report) {
     main_attention_point: String(report.attention || ""),
     executive_direction: (Array.isArray(report.directions) ? report.directions : []).join("\n"),
     conclusion: String(report.validation || ""),
-    next_step: "Aprofundar esta leitura preliminar em conversa estruturada, confrontando as respostas declaradas com dados, registros, rotinas e evidências da operação. As questões levantadas são pontos de investigação, não conclusões ou recomendações definitivas."
+    next_step: "A decisão agora é aprofundar estes pontos com a AXIS, confrontando as respostas com dados, registros, rotinas e evidências da operação, ou continuar conduzindo a gestão com base em percepções e informações cuja confiabilidade ainda é parcial. O aprofundamento transforma os pontos cegos identificados em evidências, prioridades e direcionamentos para construir maior previsibilidade. Esta leitura preliminar não antecipa conclusões nem promete resultados antes da investigação."
   };
   for (const field of TEXT_FIELDS) {
     if (!source_text[field].trim()) throw new Error("Texto de origem ausente: " + field);
