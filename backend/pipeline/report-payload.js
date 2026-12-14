@@ -53,7 +53,7 @@ function buildReportPayload(row) {
   const hasPeopleRisk = /muito concentrado/i.test(a.q21 || "") &&
     /pontual|não existe um processo estruturado/i.test(a.q22 || "");
   const executive = [
-    "Este pré-diagnóstico oferece uma leitura preliminar, construída exclusivamente a partir das respostas declaradas. O motor AXIS V2 classificou a maturidade como " + maturity + " — " + fixed.maturity_label + ", com confiabilidade " + fixed.reliability + ".",
+    "Este pré-diagnóstico oferece uma leitura preliminar, construída exclusivamente a partir das respostas declaradas. Os pontos apresentados indicam temas que merecem aprofundamento e validação com dados da operação.",
     "A prioridade informada é " + (priority ? priority.toLowerCase() : "não informada") + (performance ? ". Sobre o atingimento das metas, o respondente relata que está " + performance.toLowerCase() : "") + ".",
     hasPerceptionTension
       ? "Um ponto que merece atenção é a coexistência de duas percepções: a conversão é avaliada como " + a.q13.toLowerCase() + ", enquanto o desempenho é descrito como frequentemente abaixo das metas. As respostas não explicam essa diferença; será necessário verificar volume e qualidade das oportunidades, critérios usados para avaliar conversão e resultados por etapa."
@@ -110,13 +110,20 @@ function buildReportPayload(row) {
       ? "Analisar a distribuição de vendas e oportunidades por vendedor e verificar quanto do resultado está concentrado nos principais contribuidores. Investigar como abordagens eficazes são documentadas, compartilhadas e desenvolvidas na equipe; testar cenários de ausência sem presumir dependência antes da análise."
       : buildDirections(a)[2]
   ];
-  const validation = [
-    "As classificações, a maturidade e a confiabilidade são resultados determinísticos do motor AXIS V2 e não podem ser alterados pela camada de tradução executiva.",
-    "A prioridade e a ambição registradas refletem a percepção do respondente; devem orientar a investigação, não ser tratadas como evidência de causa.",
-    "Causas, impactos operacionais e prioridades definitivas dependem de investigação, evidências e validação na auditoria comercial completa.",
-    "Respostas desconhecidas ou insuficientes não devem ser convertidas automaticamente em fragilidade."
-  ].join(" ");
+  const validation = "As hipóteses e os pontos de atenção deste pré-diagnóstico precisam ser confrontados com dados históricos, registros do CRM, critérios comerciais, rotinas de gestão e distribuição dos resultados. Somente essa verificação permitirá confirmar causas, dimensionar impactos e definir prioridades definitivas.";
 
+  const tensions = [];
+  if (hasPerceptionTension) tensions.push({title:"Conversão percebida versus resultado",analysis:"A conversão é avaliada positivamente, enquanto o desempenho é relatado abaixo das metas. É necessário verificar volume, qualidade das oportunidades e conversão por etapa antes de atribuir a diferença a uma causa."});
+  if (hasFollowUpGap) tensions.push({title:"Perda no follow-up versus acompanhamento sem estrutura",analysis:"O follow-up é apontado como principal etapa de perda, mas o acompanhamento foi declarado como não estruturado ou irregular. Investigar responsáveis, próximos passos, prazos de retomada e registro dos motivos de perda."});
+  if (hasVisibilityGap) tensions.push({title:"Indicadores disponíveis versus baixa visibilidade gerencial",analysis:"Há indicadores ou sistemas declarados, mas a rotina de análise e a identificação das etapas eficazes são limitadas. Validar definições, qualidade dos registros, atualização e uso dos dados nas decisões."});
+  if (hasPeopleRisk) tensions.push({title:"Concentração de resultados versus capacidade de reprodução",analysis:"A concentração em poucos vendedores e o desenvolvimento pontual podem representar risco de continuidade. Verificar a distribuição histórica dos resultados e se práticas eficazes são documentadas e reproduzidas; não presumir dependência operacional."});
+  const evidenceInterpretations = contextSignals.slice(0, 4);
+  const investigationQuestions = [
+    "Como oportunidades, conversão e perdas se distribuem por canal e etapa nos últimos meses?",
+    "Quem é responsável por cada oportunidade, qual é o próximo passo acordado e como a retomada é acompanhada?",
+    "Quais indicadores são analisados em uma cadência definida e que decisões recentes foram tomadas a partir deles?",
+    "Quanto do resultado está concentrado nos principais vendedores e quais práticas de desempenho são compartilhadas com a equipe?"
+  ];
   return {
     id: processed.submission_id,
     company: processed.company || "Empresa não informada",
@@ -137,6 +144,10 @@ function buildReportPayload(row) {
       opportunity_system: a.q23 || ""
     },
     validation,
+    tensions,
+    evidence_interpretations: evidenceInterpretations,
+    investigation_questions: investigationQuestions,
+    management_decision: "Decidir se a operação deve aprofundar a análise com a AXIS, confrontando os pontos levantados com dados, registros, rotinas e evidências, ou se seguirá gerindo com base nas percepções disponíveis.",
     respondent: processed.respondent,
     respondent_email: processed.respondent_email,
     engine_version: fixed.engine_version,
