@@ -22,7 +22,7 @@ async function renderReportFromSheetRow(row, options = {}) {
       }
     }
     fs.writeFileSync(payloadPath, JSON.stringify(payload, null, 2), { encoding: "utf8", mode: 0o600 });
-    const script = path.resolve(__dirname, "../reports/generate_three_page_report.py");
+    const script = path.resolve(__dirname, "../reports/generate_four_page_report.py");
     const result = spawnSync(python, [script, payloadPath, "--out", outputDir], {
       encoding: "utf8", timeout: 30000
     });
