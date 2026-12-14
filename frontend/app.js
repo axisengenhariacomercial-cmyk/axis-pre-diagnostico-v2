@@ -2,6 +2,10 @@
 const steps=window.AXIS_STEPS||[],state={step:0,answers:{},submitting:false,submissionId:null};
 const $=id=>document.getElementById(id),fields=$("fields"),err=$("error"),next=$("next");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const digits=value=>String(value||"").replace(/\D/g,"");
+function maskCnpj(value){const d=digits(value).slice(0,14);return d.replace(/^(\d{2})(\d)/,"$1.$2").replace(/^(\d{2}\.\d{3})(\d)/,"$1.$2").replace(/^(\d{2}\.\d{3}\.\d{3})(\d)/,"$1/$2").replace(/(\d{4})(\d)/,"$1-$2");}
+function maskPhone(value){let d=digits(value);if(d.startsWith("55")&&d.length>11)d=d.slice(2);d=d.slice(0,11);if(d.length<=2)return d?"("+d:d;if(d.length<=6)return "("+d.slice(0,2)+") "+d.slice(2);if(d.length<=10)return "("+d.slice(0,2)+") "+d.slice(2,6)+"-"+d.slice(6);return "("+d.slice(0,2)+") "+d.slice(2,7)+"-"+d.slice(7);}
+function validCnpj(value){const d=digits(value);if(d.length!==14||/^(\d)\1{13}$/.test(d))return false;const calc=(base,weights)=>{let sum=0;for(let i=0;i<weights.length;i++)sum+=Number(base[i])*weights[i];const r=sum%11;return r<2?0:11-r;};const first=calc(d.slice(0,12),[5,4,3,2,9,8,7,6,5,4,3,2]);const second=calc(d.slice(0,12)+first,[6,5,4,3,2,9,8,7,6,5,4,3,2]);return Number(d[12])===first&&Number(d[13])===second;}
 function render(){
  const s=steps[state.step];
  $("step-label").textContent="ETAPA "+String(state.step+1).padStart(2,"0")+" · "+s.title.toUpperCase();
@@ -14,7 +18,10 @@ function render(){
   if(f.type==="select"){const opts=f.dependsOn==="q24"?(state.answers.q24||[]):f.options;return '<div class="field">'+label+'<select id="'+esc(f.id)+'"><option value="">'+(opts.length?"Selecione":"Selecione primeiro os desafios acima")+'</option>'+opts.map(o=>'<option value="'+esc(o)+'" '+(v===o?"selected":"")+'>'+esc(o)+'</option>').join("")+'</select></div>';}
   if(f.type==="checkbox")return '<fieldset class="field choices">'+label+f.options.map(o=>'<label class="choice"><input type="checkbox" name="'+esc(f.id)+'" value="'+esc(o)+'" '+(Array.isArray(v)&&v.includes(o)?"checked":"")+'><span>'+esc(o)+'</span></label>').join("")+'</fieldset>';
   if(f.type==="textarea")return '<div class="field">'+label+'<textarea id="'+esc(f.id)+'" rows="4" placeholder="Escreva sua resposta">'+esc(v)+'</textarea>'+(f.helper?'<p>'+esc(f.helper)+'</p>':"")+'</div>';
-  return '<div class="field">'+label+'<input id="'+esc(f.id)+'" type="'+esc(f.type)+'" value="'+esc(v)+'" '+(f.id==="cnpj"?'inputmode="numeric"':"")+'></div>';
+  const inputMode=f.mask==="cnpj"||f.mask==="phone"?'inputmode="numeric"':(f.type==="email"?'inputmode="email"':"");
+  const maxLength=f.mask==="cnpj"?'maxlength="18"':(f.mask==="phone"?'maxlength="15"':(f.type==="email"?'maxlength="254"':""));
+  const autoComplete=f.id==="email"?'autocomplete="email"':(f.id==="whatsapp"?'autocomplete="tel"':"");
+  return '<div class="field">'+label+'<input id="'+esc(f.id)+'" type="'+esc(f.type)+'" value="'+esc(v)+'" placeholder="'+esc(f.placeholder||"")+'" '+inputMode+' '+maxLength+' '+autoComplete+' '+(f.required?'required':"")+'></div>'+(f.helper?'<p class="helper">'+esc(f.helper)+'</p>':"");
  }).join("");
  $("back").style.visibility=state.step?"visible":"hidden";
  next.textContent=state.step===steps.length-1?"Concluir":"Continuar →";
@@ -28,6 +35,13 @@ function refreshPriorityOptions(){
  select.innerHTML='<option value="">'+(selected.length?"Selecione":"Selecione primeiro os desafios acima")+'</option>'+selected.map(o=>'<option value="'+esc(o)+'">'+esc(o)+'</option>').join("");
  if(selected.includes(current))select.value=current;else state.answers.q25="";
 }
+fields.addEventListener("input",event=>{
+ const el=event.target;if(!el||!el.id)return;
+ const field=steps[state.step].fields.find(item=>item.id===el.id);if(!field)return;
+ if(field.mask==="cnpj")el.value=maskCnpj(el.value);
+ if(field.mask==="phone")el.value=maskPhone(el.value);
+ if(field.type==="email")el.value=el.value.replace(/\s/g,"").toLowerCase();
+});
 fields.addEventListener("change",event=>{if(event.target&&event.target.name==="q24")refreshPriorityOptions();});
 function save(){
  steps[state.step].fields.forEach(f=>{
@@ -39,7 +53,9 @@ function valid(){
  for(const f of steps[state.step].fields){
   const v=state.answers[f.id];
   if(f.required&&(!v||(Array.isArray(v)&&!v.length))){err.textContent="Preencha: "+f.label;err.classList.remove("hidden");return false;}
-  if(f.type==="email"&&v&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){err.textContent="Informe um e-mail válido.";err.classList.remove("hidden");return false;}
+  if(f.type==="email"&&v&&!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v)){err.textContent="Informe um e-mail válido, como nome@empresa.com.br.";err.classList.remove("hidden");return false;}
+  if(f.mask==="cnpj"&&v&&!validCnpj(v)){err.textContent="CNPJ inválido. Confira os 14 números informados.";err.classList.remove("hidden");return false;}
+  if(f.mask==="phone"&&v&&!([10,11].includes(digits(v).length))){err.textContent="WhatsApp inválido. Informe DDD e telefone com 10 ou 11 números.";err.classList.remove("hidden");return false;}
  }
  err.classList.add("hidden");return true;
 }
