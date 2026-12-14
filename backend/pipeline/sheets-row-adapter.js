@@ -2,9 +2,9 @@
 const { evaluate } = require("../engine/axis-engine");
 
 const COL = Object.freeze({
-  respondentName: 0, company: 1, email: 27, q11: 10, q15: 14,
+  respondentName: 0, company: 1, email: 27, q11: 10, q12: 11, q13: 12, q14: 13, q15: 14,
   q16: 15, q17: 16, q18: 17, q19: 18, q20: 19,
-  q21: 20, q22: 21, submittedAt: 29, token: 30
+  q21: 20, q22: 21, q23: 22, q24: 23, q25: 28, q26: 25, q27: 26, submittedAt: 29, token: 30
 });
 
 function cell(row, index) {
@@ -17,6 +17,9 @@ function rowToEngineInput(row) {
   }
   return {
     q11: cell(row, COL.q11),
+    q12: cell(row, COL.q12),
+    q13: cell(row, COL.q13),
+    q14: cell(row, COL.q14),
     q15: cell(row, COL.q15),
     q16: cell(row, COL.q16),
     q17: cell(row, COL.q17),
@@ -24,7 +27,12 @@ function rowToEngineInput(row) {
     q19: cell(row, COL.q19),
     q20: cell(row, COL.q20),
     q21: cell(row, COL.q21),
-    q22: cell(row, COL.q22)
+    q22: cell(row, COL.q22),
+    q23: cell(row, COL.q23),
+    q24: cell(row, COL.q24),
+    q25: cell(row, COL.q25),
+    q26: cell(row, COL.q26),
+    q27: cell(row, COL.q27)
   };
 }
 
