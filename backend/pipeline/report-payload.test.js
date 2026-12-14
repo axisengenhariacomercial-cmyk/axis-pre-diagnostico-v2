@@ -88,7 +88,7 @@ assert.match(report022.directions[1], /definições, origem, atualização e con
 assert.match(report022.directions[2], /concentração de vendas e oportunidades por vendedor/i);
 assert.match(report022.executive, /diferença entre eficiência percebida e desempenho/);
 assert.match(report022.executive, /capacidade de reproduzir o desempenho ainda precisa ser demonstrada/);
-assert.match(report022.executive, /não permitem afirmar causas ou impactos/);
+assert.match(report022.executive, /não comprovam isoladamente causas ou impactos/);
 assert.match(report022.directions[0], /responsável, próximo passo e prazo de retomada/i);
 assert.match(report022.directions[1], /cadência de análise/);
 assert.match(report022.directions[2], /difíceis de escalar/);
