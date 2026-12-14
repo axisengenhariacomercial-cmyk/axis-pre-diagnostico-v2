@@ -150,8 +150,27 @@ def make_pdf(case, output_dir):
               PageBreak()]
 
     # PÁGINA 3 — prioridades e limites da leitura
-    story += [p("DIRECIONAMENTO PARA A INVESTIGAÇÃO", "AXTitle3"),
-              p("PRIORIDADES PARA A AUDITORIA COMERCIAL", "AXSubTitle3")]
+    story += [p("DIRECIONAMENTO PARA A INVESTIGAÇÃO", "AXTitle3")]
+    context = case.get("strategic_context") or {}
+    context_rows = []
+    if context.get("challenges"):
+        context_rows.append([p("DESAFIOS DECLARADOS", "AXCellBold3"), p("; ".join(context["challenges"]), "AXCell3")])
+    if context.get("priority"):
+        context_rows.append([p("PRIORIDADE ESCOLHIDA", "AXCellBold3"), p(context["priority"], "AXCell3")])
+    if context.get("performance"):
+        context_rows.append([p("DESEMPENHO X METAS", "AXCellBold3"), p(context["performance"], "AXCell3")])
+    if context.get("ambition"):
+        context_rows.append([p("AMBIÇÃO DECLARADA", "AXCellBold3"), p(context["ambition"], "AXCell3")])
+    if context_rows:
+        ct = Table(context_rows, colWidths=[42*mm,124*mm])
+        ct.setStyle(TableStyle([
+            ("BACKGROUND",(0,0),(0,-1),LIGHT), ("BOX",(0,0),(-1,-1),.35,colors.lightgrey),
+            ("INNERGRID",(0,0),(-1,-1),.3,colors.lightgrey), ("VALIGN",(0,0),(-1,-1),"TOP"),
+            ("LEFTPADDING",(0,0),(-1,-1),6), ("RIGHTPADDING",(0,0),(-1,-1),6),
+            ("TOPPADDING",(0,0),(-1,-1),4), ("BOTTOMPADDING",(0,0),(-1,-1),4)
+        ]))
+        story += [p("CONTEXTO E PRIORIDADE DO RESPONDENTE", "AXSubTitle3"), ct, Spacer(1, 2*mm)]
+    story.append(p("PRIORIDADES PARA A AUDITORIA COMERCIAL", "AXSubTitle3"))
     for idx, direction in enumerate(case["directions"], 1):
         story.append(KeepTogether([
             p(f"{idx:02d}  ·  {direction}", "AXBody3"),
