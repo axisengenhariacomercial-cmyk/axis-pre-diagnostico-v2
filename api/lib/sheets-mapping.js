@@ -109,6 +109,8 @@ function validatePayload(payload) {
     if (Array.isArray(value) ? value.length === 0 : !text(value)) return `Campo obrigatório ausente: ${label}.`;
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text(a.email))) return "E-mail inválido.";
+  if (text(a.cnpj) && !isValidCnpj(a.cnpj)) return "CNPJ inválido.";
+  if (!isValidBrazilianPhone(a.whatsapp)) return "WhatsApp inválido.";
   if (!Array.isArray(a.q24) || !a.q24.includes(text(a.q25))) return "A prioridade Q25 deve corresponder a um dos desafios selecionados na Q24.";
   return null;
 }
