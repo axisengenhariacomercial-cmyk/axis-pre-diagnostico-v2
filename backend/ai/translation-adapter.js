@@ -8,21 +8,10 @@ function buildTranslationSource(report) {
   // Enviar à IA somente textos determinísticos já preparados pelo motor.
   // Respostas brutas, identificador da submissão e nome da empresa permanecem locais.
   const executive = String(report.executive || "");
-  const axisLabels = {
-    e1: "Eixo 1 — Processo comercial",
-    e2: "Eixo 2 — Indicadores e gestão",
-    e3: "Eixo 3 — Pessoas e sustentabilidade"
-  };
-  const operationAxes = Array.isArray(report.axes)
-    ? report.axes
-    : Object.entries(report.fixed_results.axes || {}).map(([key, value]) => [axisLabels[key] || key, value]);
   const axisAnalysis = Array.isArray(report.axis_analysis) ? report.axis_analysis : [];
-  const analysisByKey = new Map(axisAnalysis.map(item => [item.key, item]));
-  const operation_analysis = operationAxes.map(([label, classification], index) => {
-    const key = ["e1", "e2", "e3"][index];
-    const detail = analysisByKey.get(key);
-    return label + ": " + classification + (detail ? "\nLeitura das respostas: " + detail.analysis + "\nPerguntas para aprofundamento: " + detail.questions.join(" ") + "\n" + detail.confidence_note : "");
-  }).join("\n");
+  const operation_analysis = axisAnalysis.map(detail =>
+    detail.analysis + "\nPerguntas para aprofundamento: " + detail.questions.join(" ")
+  ).join("\n\n");
   const source_text = {
     executive_summary: executive,
     operation_analysis,
