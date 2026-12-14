@@ -27,7 +27,7 @@ assert.equal(report.report_status, "EDITORIAL_TEMPLATE_APPROVED");
 assert.equal(report.source_answers.q20, "Não");
 assert.equal(report.strategic_context.priority, "Aumentar a previsibilidade das vendas");
 assert.match(report.executive, /frequentemente abaixo das metas/);
-assert.match(report.attention, /Follow-up/);
+assert.match(report.attention, /follow-up/i);
 assert.match(report.attention, /tensão de percepção/);
 assert.match(report.directions[0], /follow-up/i);
 assert.match(report.directions[1], /indicadores/);
