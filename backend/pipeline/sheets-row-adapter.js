@@ -2,7 +2,7 @@
 const { evaluate } = require("../engine/axis-engine");
 
 const COL = Object.freeze({
-  respondentName: 0, company: 1, email: 27, q11: 10, q12: 11, q13: 12, q14: 13, q15: 14,
+  respondentName: 0, company: 1, role: 3, segment: 4, businessModel: 5, revenueRange: 6, teamSize: 7, email: 27, q11: 10, q12: 11, q13: 12, q14: 13, q15: 14,
   q16: 15, q17: 16, q18: 17, q19: 18, q20: 19,
   q21: 20, q22: 21, q23: 22, q24: 23, q25: 28, q26: 25, q27: 26, submittedAt: 29, token: 30
 });
@@ -44,6 +44,13 @@ function processSheetRow(row) {
     company: cell(row, COL.company),
     respondent: cell(row, COL.respondentName),
     respondent_email: cell(row, COL.email),
+    profile_context: {
+      role: cell(row, COL.role),
+      segment: cell(row, COL.segment),
+      business_model: cell(row, COL.businessModel),
+      revenue_range: cell(row, COL.revenueRange),
+      team_size: cell(row, COL.teamSize)
+    },
     submitted_at: cell(row, COL.submittedAt),
     source_answers: input,
     fixed_results: {
