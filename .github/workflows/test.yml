@@ -6,9 +6,11 @@ on:
       - integracao/main-axis-v2
       - testes-motor-iniciais
       - homologacao/real-020-pipeline
+      - work/template-four-pages
   pull_request:
     branches:
       - main
+      - integracao/main-axis-v2
       - testes-motor-iniciais
 
 jobs:
