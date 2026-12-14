@@ -11,6 +11,7 @@ on:
     branches:
       - main
       - testes-motor-iniciais
+      - integracao/main-axis-v2
 
 jobs:
   test:
