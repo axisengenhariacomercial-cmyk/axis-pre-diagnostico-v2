@@ -14,7 +14,7 @@ const row = [
   "Não conseguimos identificar com clareza", "Confio pouco", "Não",
   "Relativamente distribuído, existe diferença de performance, mas o resultado é bem distribuído",
   "O desenvolvimento acontece de forma pontual ou quando surgem problemas de performance",
-  "", "", "", "", "", "teste@example.com", "", "11/12/2026, 17:05:11",
+  "CRM / ERP", "Gerar mais oportunidades de venda, Aumentar previsibilidade", "", "Estamos frequentemente abaixo das metas", "Ter uma operação previsível", "teste@example.com", "Aumentar previsibilidade", "11/12/2026, 17:05:11",
   "8205ebf1-5aa2-4ce6-a702-e4074f04790d"
 ];
 const result = processSheetRow(row);
