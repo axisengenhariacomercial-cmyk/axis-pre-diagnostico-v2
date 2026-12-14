@@ -25,5 +25,8 @@ assert.equal(result.fixed_results.axes.e2, "Frágil");
 assert.equal(result.fixed_results.axes.e3, "Em desenvolvimento");
 assert.equal(result.fixed_results.reliability, "Média");
 assert.equal(result.fixed_results.maturity, "N2");
+assert.equal(result.source_answers.q24, "Gerar mais oportunidades de venda, Aumentar previsibilidade");
+assert.equal(result.source_answers.q25, "Aumentar previsibilidade");
+assert.equal(result.source_answers.q26, "Estamos frequentemente abaixo das metas");
 assert.throws(() => processSheetRow(["curta"]), /31 colunas/);
 console.log("Adaptador Sheets → motor AXIS: REAL-020 processado; maturidade N2 conforme Matriz AXIS.");
