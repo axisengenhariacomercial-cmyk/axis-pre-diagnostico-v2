@@ -10,7 +10,7 @@ const row = [
   "Não conseguimos identificar com clareza", "Confio pouco", "Não",
   "Relativamente distribuído, existe diferença de performance, mas o resultado é bem distribuído",
   "O desenvolvimento acontece de forma pontual ou quando surgem problemas de performance",
-  "", "", "", "", "", "teste@example.com", "", "11/12/2026, 17:05:11",
+  "Gerar mais oportunidades de venda, Aumentar o ticket médio, Estruturar ou padronizar o processo comercial, Aumentar a previsibilidade das vendas, Melhorar a gestão comercial", "", "Estamos frequentemente abaixo das metas", "TER UMA OPERACAO PREVISIVEL", "teste@example.com", "Aumentar a previsibilidade das vendas", "11/12/2026, 17:05:11",
   "8205ebf1-5aa2-4ce6-a702-e4074f04790d"
 ];
 const report = buildReportPayload(row);
@@ -25,4 +25,11 @@ assert.match(report.executive, /N2 — Em desenvolvimento/);
 assert.match(report.attention, /Eixo 2 — Indicadores e gestão/);
 assert.equal(report.report_status, "EDITORIAL_TEMPLATE_APPROVED");
 assert.equal(report.source_answers.q20, "Não");
+assert.equal(report.strategic_context.priority, "Aumentar a previsibilidade das vendas");
+assert.match(report.executive, /frequentemente abaixo das metas/);
+assert.match(report.attention, /Follow-up/);
+assert.match(report.attention, /tensão de percepção/);
+assert.match(report.directions[0], /follow-up/i);
+assert.match(report.directions[1], /indicadores/);
+assert.match(report.directions[2], /distribuição dos resultados/);
 console.log("Payload de relatório AXIS: REAL-020 estruturado; modelo editorial aprovado e pronto para tradução.");
