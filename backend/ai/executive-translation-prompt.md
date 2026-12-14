@@ -33,8 +33,8 @@ Cada afirmação da saída deve estar explicitamente apoiada pelo texto de orige
 ## Entrada
 Você receberá um objeto JSON com:
 - `case_id` e `company`: identificação, não devem ser reescritos.
-- `fixed_results`: classificações e resultados imutáveis, apenas para contexto; nunca os altere nem os reinterprete.
-- `source_text`: blocos de texto aprovados pelo motor/regras AXIS que podem receber tradução executiva.
+- `fixed_results`: metadados técnicos imutáveis para preservação estrutural. Copie-os integralmente na saída, mas NUNCA use seu conteúdo para redigir, justificar, completar ou modificar qualquer texto destinado ao respondente. Não reproduza classificações, níveis, confiabilidade, nomes de eixos ou valores técnicos em nenhum campo de `translated_text`.
+- `source_text`: única fonte autorizada para os textos destinados ao respondente. Traduza somente estes blocos, preservando as conexões analíticas, perguntas, prioridades e limites de certeza já presentes.
 
 ## Saída
 Retorne somente JSON válido, sem Markdown, explicações ou comentários, neste formato. No campo `fixed_results`, substitua o objeto vazio do exemplo pelo objeto recebido, copiando-o integralmente e sem alterar nenhum valor:
