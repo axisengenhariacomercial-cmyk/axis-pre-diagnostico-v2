@@ -46,15 +46,29 @@ function buildReportPayload(row) {
   const priority = a.q25;
   const performance = a.q26;
   const ambition = a.q27;
+  const hasPerceptionTension = /boa|muito boa/i.test(a.q13 || "") && /abaixo das metas/i.test(performance || "");
+  const hasFollowUpGap = /follow-up/i.test(a.q14 || "") && /não temos um processo estruturado|pontual|sem um padrão/i.test(a.q15 || "");
+  const hasVisibilityGap = /sem uma rotina|de forma eventual|apenas quando surge/i.test(a.q17 || "") ||
+    /não conseguimos identificar|não temos dados suficientes/i.test(a.q18 || "");
+  const hasPeopleRisk = /muito concentrado/i.test(a.q21 || "") &&
+    /pontual|não existe um processo estruturado/i.test(a.q22 || "");
   const executive = [
-    "Este pré-diagnóstico apresenta uma leitura preliminar baseada exclusivamente nas respostas declaradas pelo respondente.",
-    "O motor AXIS V2 classificou a maturidade da operação como " + maturity + " — " + fixed.maturity_label + ".",
-    "Nos três eixos avaliados, as classificações foram: " + axes.map(([label, value]) => label + ": " + value).join("; ") + ".",
-    "A confiabilidade das respostas foi classificada como " + fixed.reliability + ".",
-    priority ? "A principal prioridade declarada é " + priority.toLowerCase() + "." : "",
-    performance ? "Sobre as metas comerciais, o respondente informa: " + performance.toLowerCase() + "." : "",
+    "Este pré-diagnóstico oferece uma leitura preliminar, construída exclusivamente a partir das respostas declaradas. O motor AXIS V2 classificou a maturidade como " + maturity + " — " + fixed.maturity_label + ", com confiabilidade " + fixed.reliability + ".",
+    "A prioridade informada é " + (priority ? priority.toLowerCase() : "não informada") + (performance ? ". Sobre o atingimento das metas, o respondente relata que está " + performance.toLowerCase() : "") + ".",
+    hasPerceptionTension
+      ? "Um ponto que merece atenção é a coexistência de duas percepções: a conversão é avaliada como " + a.q13.toLowerCase() + ", enquanto o desempenho é descrito como frequentemente abaixo das metas. As respostas não explicam essa diferença; será necessário verificar volume e qualidade das oportunidades, critérios usados para avaliar conversão e resultados por etapa."
+      : "",
+    hasFollowUpGap
+      ? "O follow-up foi apontado como a etapa de maior perda, e o acompanhamento das oportunidades foi descrito como não estruturado ou irregular. Em conjunto, essas respostas indicam uma frente objetiva de investigação: entender como cada oportunidade recebe responsável, próximo passo e prazo de retomada."
+      : "",
+    hasVisibilityGap
+      ? "A leitura gerencial também merece aprofundamento: embora alguns indicadores sejam acompanhados, a ausência de uma rotina definida e a dificuldade declarada para identificar etapas eficazes limitam, nesta etapa, a visibilidade sobre o que impulsiona ou compromete os resultados."
+      : "",
+    hasPeopleRisk
+      ? "Por fim, a concentração do resultado em poucos vendedores, combinada ao desenvolvimento pontual da equipe, sinaliza um risco potencial de sustentabilidade. As respostas não comprovam dependência operacional; isso precisa ser testado com a distribuição de resultados e a capacidade de replicar práticas."
+      : "",
     ambition ? "A ambição informada para os próximos anos é: " + ambition + "." : "",
-    "Esta leitura não representa auditoria, comprovação documental ou validação independente da operação."
+    "As respostas apontam onde aprofundar a análise, mas não permitem afirmar causas ou impactos. Esta leitura não representa auditoria nem validação independente da operação."
   ].filter(Boolean).join(" ");
 
   const contextSignals = [];
@@ -67,13 +81,35 @@ function buildReportPayload(row) {
   if (/não conseguimos identificar/i.test(a.q18 || "")) contextSignals.push("O respondente declara não conseguir identificar com clareza as etapas mais e menos eficazes do processo comercial.");
   if (/muito concentrado/i.test(a.q21 || "") && /pontual|não existe um processo estruturado/i.test(a.q22 || "")) contextSignals.push("A concentração de resultados em um ou poucos vendedores, combinada ao desenvolvimento pontual ou não estruturado, representa risco potencial de sustentabilidade que precisa ser validado com dados de desempenho e continuidade.");
   else if (/muito concentrado/i.test(a.q21 || "")) contextSignals.push("A concentração de resultados em um ou poucos vendedores representa um risco potencial de sustentabilidade que precisa ser validado com dados de desempenho e continuidade.");
-  const attention = contextSignals.length
-    ? contextSignals.join(" ")
-    : "O motor sinalizou as seguintes dimensões para atenção ou aprofundamento: " +
-      attentionAxes.map(item => item.label + " (" + item.classification + ")").join("; ") +
-      ". Essas classificações devem ser lidas em conjunto com as respostas declaradas e não comprovam, isoladamente, causas ou impactos.";
+  const attention = [
+    hasPerceptionTension
+      ? "A principal tensão a esclarecer está entre a conversão percebida como " + a.q13.toLowerCase() + " e o relato de desempenho frequentemente abaixo das metas. Não é possível concluir, apenas com essas respostas, se a diferença está no volume, na qualidade das oportunidades, no ticket, no ciclo de venda ou em outro fator."
+      : "",
+    hasFollowUpGap
+      ? "O follow-up aparece como etapa de maior perda, enquanto o acompanhamento não possui estrutura declarada. A combinação torna prioritário reconstruir o percurso das oportunidades e verificar se existem responsáveis, próximos passos e prazos consistentes."
+      : "",
+    hasVisibilityGap
+      ? "A dificuldade para identificar etapas eficazes, somada à ausência de rotina de análise, reduz a capacidade de localizar em que ponto o processo perde eficiência. A confiabilidade dos registros e a forma como os indicadores são utilizados precisam ser verificadas."
+      : "",
+    hasPeopleRisk
+      ? "A concentração de resultados em um ou poucos vendedores, junto ao desenvolvimento pontual, pode limitar a continuidade e a replicabilidade do desempenho. Trata-se de risco a validar, não de dependência operacional comprovada."
+      : "",
+    !hasPerceptionTension && !hasFollowUpGap && !hasVisibilityGap && !hasPeopleRisk
+      ? contextSignals.join(" ") || ("O motor sinalizou dimensões para aprofundamento: " + attentionAxes.map(item => item.label + " (" + item.classification + ")").join("; ") + ". As classificações não comprovam, isoladamente, causas ou impactos.")
+      : ""
+  ].filter(Boolean).join(" ");
 
-  const directions = buildDirections(a);
+  const directions = [
+    hasFollowUpGap
+      ? "Reconstruir a jornada das oportunidades desde a entrada até o ganho ou a perda: identificar origem e canal, responsável, tempo até o primeiro contato, frequência e prazo das retomadas, critérios de avanço e motivo de encerramento. Confrontar a etapa de follow-up com os resultados por etapa para verificar onde a conversão se interrompe."
+      : buildDirections(a)[0],
+    hasVisibilityGap
+      ? "Auditar a base de gestão: conferir quais indicadores são registrados no " + (a.q23 || "sistema utilizado") + ", suas definições, origem, atualização e consistência histórica. Em seguida, verificar se existe uma cadência de análise que permita comparar oportunidades, conversão e metas e identificar desvios por canal e etapa."
+      : buildDirections(a)[1],
+    hasPeopleRisk
+      ? "Analisar a distribuição de vendas e oportunidades por vendedor e verificar quanto do resultado está concentrado nos principais contribuidores. Investigar como abordagens eficazes são documentadas, compartilhadas e desenvolvidas na equipe; testar cenários de ausência sem presumir dependência antes da análise."
+      : buildDirections(a)[2]
+  ];
   const validation = [
     "As classificações, a maturidade e a confiabilidade são resultados determinísticos do motor AXIS V2 e não podem ser alterados pela camada de tradução executiva.",
     "A prioridade e a ambição registradas refletem a percepção do respondente; devem orientar a investigação, não ser tratadas como evidência de causa.",
