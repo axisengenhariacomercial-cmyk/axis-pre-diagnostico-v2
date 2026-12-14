@@ -16,13 +16,20 @@ function buildTranslationSource(report) {
   const operationAxes = Array.isArray(report.axes)
     ? report.axes
     : Object.entries(report.fixed_results.axes || {}).map(([key, value]) => [axisLabels[key] || key, value]);
+  const axisAnalysis = Array.isArray(report.axis_analysis) ? report.axis_analysis : [];
+  const analysisByKey = new Map(axisAnalysis.map(item => [item.key, item]));
+  const operation_analysis = operationAxes.map(([label, classification], index) => {
+    const key = ["e1", "e2", "e3"][index];
+    const detail = analysisByKey.get(key);
+    return label + ": " + classification + (detail ? "\nLeitura das respostas: " + detail.analysis + "\nPerguntas para aprofundamento: " + detail.questions.join(" ") + "\n" + detail.confidence_note : "");
+  }).join("\n");
   const source_text = {
     executive_summary: executive,
-    operation_analysis: operationAxes.map(([label, classification]) => label + ": " + classification).join("\n"),
+    operation_analysis,
     main_attention_point: String(report.attention || ""),
     executive_direction: (Array.isArray(report.directions) ? report.directions : []).join("\n"),
     conclusion: String(report.validation || ""),
-    next_step: "Aprofundar a análise por meio de auditoria comercial, confrontando as respostas declaradas com dados, registros, rotinas e evidências de execução."
+    next_step: "Aprofundar esta leitura preliminar em conversa estruturada, confrontando as respostas declaradas com dados, registros, rotinas e evidências da operação. As questões levantadas são pontos de investigação, não conclusões ou recomendações definitivas."
   };
   for (const field of TEXT_FIELDS) {
     if (!source_text[field].trim()) throw new Error("Texto de origem ausente: " + field);
