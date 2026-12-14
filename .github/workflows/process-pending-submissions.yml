@@ -1,0 +1,80 @@
+name: AXIS V2 — geração e envio automático de relatórios
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: axis-report-processing
+  cancel-in-progress: false
+
+jobs:
+  process:
+    # Fail closed until production start time is reviewed and explicitly enabled.
+    if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && vars.PROCESSING_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      GOOGLE_SHEETS_SPREADSHEET_ID: "1mu7aznvuIgkGLN7AWt7DXBiwPG0fMO_XXneuBwTpT-A"
+      GOOGLE_SHEETS_GID: "1488469812"
+      PROCESSING_CONTROL_ENDPOINT: ${{ secrets.PROCESSING_CONTROL_ENDPOINT }}
+      PROCESSING_CONTROL_TOKEN: ${{ secrets.PROCESSING_CONTROL_TOKEN }}
+      PROCESSING_STARTS_AT: ${{ vars.PROCESSING_STARTS_AT }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      RESEND_FROM_EMAIL: ${{ vars.RESEND_FROM_EMAIL }}
+      RESEND_COPY_EMAIL: ${{ vars.RESEND_COPY_EMAIL }}
+      REPLY_TO_EMAIL: ${{ vars.REPLY_TO_EMAIL }}
+      WHATSAPP_URL: ${{ vars.WHATSAPP_URL }}
+      OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+      PYTHON: python
+      AXIS_PDF_OUTPUT_DIR: dist/axis-pdfs
+
+    steps:
+      - name: Checkout validated AXIS V2 source
+        uses: actions/checkout@v4
+        with:
+          ref: integracao/main-axis-v2
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências do PDF
+        run: pip install -r backend/reports/requirements.txt
+
+      - name: Validar configuração sem exibir segredos
+        shell: bash
+        run: |
+          test -n "$GOOGLE_SERVICE_ACCOUNT_JSON" || { echo "Falta GOOGLE_SERVICE_ACCOUNT_JSON"; exit 1; }
+          test -n "$PROCESSING_CONTROL_ENDPOINT" || { echo "Falta PROCESSING_CONTROL_ENDPOINT"; exit 1; }
+          test -n "$PROCESSING_CONTROL_TOKEN" || { echo "Falta PROCESSING_CONTROL_TOKEN"; exit 1; }
+          test -n "$PROCESSING_STARTS_AT" || { echo "Falta variável PROCESSING_STARTS_AT; automação bloqueada por segurança."; exit 1; }
+          test -n "$OPENAI_API_KEY" || { echo "Falta OPENAI_API_KEY"; exit 1; }
+          test -n "$RESEND_API_KEY" || { echo "Falta RESEND_API_KEY"; exit 1; }
+          test -n "$OPENAI_MODEL" || { echo "Falta variável OPENAI_MODEL"; exit 1; }
+          node --version
+          python --version
+
+      - name: Processar somente novas submissões, gerar PDFs e enviar e-mails
+        run: node backend/pipeline/process-pending-submissions.js
+
+      - name: Disponibilizar PDFs gerados para revisão
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axis-relatorios-pdf
+          path: dist/axis-pdfs/*.pdf
+          if-no-files-found: ignore
+          retention-days: 7
