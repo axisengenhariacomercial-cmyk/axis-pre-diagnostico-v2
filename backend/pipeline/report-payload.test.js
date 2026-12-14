@@ -18,6 +18,12 @@ assert.equal(report.id, "8205ebf1-5aa2-4ce6-a702-e4074f04790d");
 assert.equal(report.maturity, "N2 — Em desenvolvimento");
 assert.equal(report.reliability, "Média");
 assert.equal(report.axes.length, 3);
+assert.equal(report.axis_analysis.length, 3);
+assert.match(report.axis_analysis[0].analysis, /follow-up/i);
+assert.match(report.axis_analysis[1].analysis, /indicadores disponíveis/i);
+assert.match(report.axis_analysis[2].analysis, /desenvolvimento/i);
+assert.equal(report.axis_analysis[0].questions.length, 2);
+
 assert.deepEqual(report.attention_axes.map(item => item.key), ["e1", "e2", "e3"]);
 assert.equal(report.directions.length, 3);
 assert.match(report.executive, /exclusivamente a partir das respostas declaradas/);
@@ -63,6 +69,13 @@ real022[30] = "f60c1fae-ca82-4e63-b4bc-67611cb1add7";
 const report022 = buildReportPayload(real022);
 assert.equal(report022.maturity, "Inconclusiva — Inconclusiva");
 assert.equal(report022.reliability, "Baixa");
+assert.equal(report022.axis_analysis.length, 3);
+assert.match(report022.axis_analysis[0].confidence_note, /confiabilidade foi classificada como baixa/i);
+assert.match(report022.axis_analysis[0].analysis, /respondente aponta o follow-up/i);
+assert.match(report022.axis_analysis[1].analysis, /não explica essa diferença/i);
+assert.match(report022.axis_analysis[2].analysis, /replicabilidade/i);
+assert.ok(report022.axis_analysis.every(axis => axis.questions.length === 2));
+
 assert.equal(report022.strategic_context.priority, "Aumentar a previsibilidade das vendas");
 assert.equal(report022.profile_context.segment, "Consultoria");
 assert.deepEqual(report022.strategic_context.channels, ["Indicação de clientes", "Parceiros / Canais", "Base de clientes"]);
