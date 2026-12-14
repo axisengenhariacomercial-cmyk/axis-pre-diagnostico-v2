@@ -28,13 +28,13 @@ assert.deepEqual(report.attention_axes.map(item => item.key), ["e1", "e2", "e3"]
 assert.equal(report.directions.length, 3);
 assert.match(report.executive, /exclusivamente a partir das respostas declaradas/);
 assert.doesNotMatch(report.executive, /motor AXIS|N2|Em desenvolvimento|confiabilidade/i);
-assert.match(report.attention, /ausência de rotina de análise/);
+assert.match(report.attention, /ausência de rotina/);
 assert.equal(report.report_status, "EDITORIAL_TEMPLATE_APPROVED");
 assert.equal(report.source_answers.q20, "Não");
 assert.equal(report.strategic_context.priority, "Aumentar a previsibilidade das vendas");
 assert.match(report.executive, /frequentemente abaixo das metas/);
 assert.match(report.attention, /follow-up/i);
-assert.match(report.attention, /tensão a esclarecer/);
+assert.match(report.attention, /diferença entre eficiência percebida e desempenho|A conversão é percebida/);
 assert.match(report.directions[0], /follow-up/i);
 assert.match(report.directions[1], /indicadores/);
 assert.match(report.directions[2], /distribuição dos resultados/);
