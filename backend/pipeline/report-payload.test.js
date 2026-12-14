@@ -20,7 +20,7 @@ assert.equal(report.reliability, "Média");
 assert.equal(report.axes.length, 3);
 assert.deepEqual(report.attention_axes.map(item => item.key), ["e1", "e2", "e3"]);
 assert.equal(report.directions.length, 3);
-assert.match(report.executive, /exclusivamente nas respostas declaradas/);
+assert.match(report.executive, /exclusivamente a partir das respostas declaradas/);
 assert.match(report.executive, /N2 — Em desenvolvimento/);
 assert.match(report.attention, /indicadores selecionados são acompanhados sem uma rotina definida/);
 assert.equal(report.report_status, "EDITORIAL_TEMPLATE_APPROVED");
