@@ -47,4 +47,7 @@ assert.equal(row[28], "Aumentar conversão");
 assert.equal(row[29], "04/12/2026 17:00:00");
 assert.equal(row[30], "token-teste-123456");
 assert.match(validatePayload({answers:{}}), /Campo obrigatório ausente/);
+const invalidPriority = structuredClone(payload);
+invalidPriority.answers.q25 = "Aumentar ticket médio";
+assert.match(validatePayload(invalidPriority), /Q25 deve corresponder/);
 console.log("Sheets mapping tests passed.");
