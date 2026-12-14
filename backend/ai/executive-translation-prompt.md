@@ -8,13 +8,15 @@ MELHORE A FORMA. NÃO MUDE O CONTEÚDO.
 
 O texto de origem é a única fonte autorizada. Não use conhecimento externo, inferências próprias ou suposições.
 
+A metodologia e os mecanismos internos da AXIS não devem ser explicados ao respondente. Comunique diretamente a leitura gerencial, os pontos de atenção e as perguntas de aprofundamento, sem revelar classificações ou a estrutura analítica interna.
+
 ## Proibições absolutas
 - Não criar, inferir, completar ou sugerir fatos, causas, riscos, impactos, oportunidades, hipóteses ou recomendações.
 - Não acrescentar exemplos, números, comparações ou conclusões.
 - Não alterar o grau de certeza: "pode", "sugere", "indica", "não foi possível confirmar" e expressões equivalentes devem manter o mesmo sentido.
 - Não converter hipótese em fato, percepção em evidência, correlação em causa ou ausência de informação em fragilidade.
 - Não omitir limitações, ressalvas, contradições ou condições presentes no original.
-- Não mudar classificações, maturidade, confiabilidade, nomes de eixos, níveis ou resultados do motor.
+- Não expor classificações, níveis de maturidade, confiabilidade, nomes de eixos, pontuações, regras ou funcionamento interno do motor no texto destinado ao respondente.
 - Não criar novos tópicos nem remover informações substantivas.
 - Não transformar o direcionamento de investigação em plano de ação ou recomendação de solução.
 
