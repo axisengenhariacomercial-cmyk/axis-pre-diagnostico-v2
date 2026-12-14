@@ -26,7 +26,7 @@ class ReportGeneratorTests(unittest.TestCase):
                 ["Eixo 3 — Pessoas e sustentabilidade", "Em desenvolvimento"],
             ],
             "executive": "Leitura preliminar baseada nas respostas declaradas.",
-            "attention": "Duas fragilidades foram identificadas pelo motor.",
+            "attention": "O acompanhamento das oportunidades merece investigação, especialmente na etapa de follow-up.",
             "directions": [
                 "Validar processo.",
                 "Examinar indicadores.",
@@ -78,11 +78,13 @@ class ReportGeneratorTests(unittest.TestCase):
             self.assertEqual(len(reader.pages), 3)
             text = "\n".join(page.extract_text() or "" for page in reader.pages)
             self.assertIn("AXIS", text)
-            self.assertIn("N2 — Em desenvolvimento", text)
-            self.assertIn("Média", text)
-            self.assertIn("Eixo 1 — Processo comercial", text)
-            self.assertIn("Frágil", text)
-            self.assertIn("EVIDÊNCIAS E LEITURA POR EIXO", text)
+            self.assertIn("LEITURA EXECUTIVA", text)
+            self.assertIn("PONTOS OBSERVADOS NAS RESPOSTAS", text)
+            self.assertNotIn("N2 — Em desenvolvimento", text)
+            self.assertNotIn("Média", text)
+            self.assertNotIn("Eixo 1 — Processo comercial", text)
+            self.assertNotIn("Frágil", text)
+            self.assertNotIn("confiabilidade", text.lower())
             self.assertIn("DIRECIONAMENTO PARA A INVESTIGAÇÃO", text)
             self.assertIn("Aumentar previsibilidade", text)
             self.assertIn("Abaixo das metas", text)
