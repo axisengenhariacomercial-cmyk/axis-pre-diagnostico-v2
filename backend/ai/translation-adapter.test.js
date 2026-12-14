@@ -19,7 +19,7 @@ assert.deepEqual(source.fixed_results, report.fixed_results);
 assert.deepEqual(Object.keys(source.source_text).sort(), [...TEXT_FIELDS].sort());
 assert.match(source.source_text.operation_analysis, /O follow-up foi apontado como ponto de perda/);
 assert.match(source.source_text.operation_analysis, /Quem retoma a oportunidade/);
-assert.match(source.source_text.operation_analysis, /Leitura baseada nas respostas declaradas/);
+assert.doesNotMatch(source.source_text.operation_analysis, /Eixo 1|Fragilidade|Em desenvolvimento|Leitura baseada nas respostas declaradas/);
 assert.match(source.source_text.next_step, /não conclusões ou recomendações definitivas/);
 assert.equal(JSON.stringify(source).includes(report.id), false);
 assert.equal(JSON.stringify(source).includes(report.company), false);
