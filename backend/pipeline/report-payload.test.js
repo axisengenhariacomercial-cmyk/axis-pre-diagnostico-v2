@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { buildReportPayload } = require("./report-payload");
 const row = [
   "AXIS TESTE DE INTEGRAÇÃO", "AXIS TESTE DE INTEGRAÇÃO", "", "", "", "", "", "", "",
-  "", "Existe parcialmente, mas não é seguido de forma consistente", "", "", "",
+  "", "Existe parcialmente, mas não é seguido de forma consistente", "", "Follow-up",
   "O acompanhamento acontece de forma pontual, quando necessário",
   "Faturamento / vendas, Número de oportunidades, Atividades comerciais / Reuniões",
   "São analisados apenas quando surge algum problema ou necessidade",
