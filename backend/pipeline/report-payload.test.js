@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const { buildReportPayload } = require("./report-payload");
 const row = [
-  "AXIS TESTE DE INTEGRAÇÃO", "AXIS TESTE DE INTEGRAÇÃO", "", "", "", "", "", "", "",
+  "AXIS TESTE DE INTEGRAÇÃO", "AXIS TESTE DE INTEGRAÇÃO", "", "Sócio / Proprietário", "Consultoria", "B2B", "Acima de R$ 10 milhões até R$ 25 milhões", "4 a 5 pessoas", "",
   "", "Existe parcialmente, mas não é seguido de forma consistente", "", "Boa", "Follow-up",
   "O acompanhamento acontece de forma pontual, quando necessário",
   "Faturamento / vendas, Número de oportunidades, Atividades comerciais / Reuniões",
@@ -32,4 +32,44 @@ assert.match(report.attention, /tensão de percepção/);
 assert.match(report.directions[0], /follow-up/i);
 assert.match(report.directions[1], /indicadores/);
 assert.match(report.directions[2], /distribuição dos resultados/);
+const real022 = Array(31).fill("");
+real022[0] = "RAFAEL TESTE";
+real022[1] = "RAFA TESTE";
+real022[3] = "Sócio / Proprietário";
+real022[4] = "Consultoria";
+real022[5] = "B2B";
+real022[6] = "Acima de R$ 10 milhões até R$ 25 milhões";
+real022[7] = "4 a 5 pessoas";
+real022[10] = "Existe parcialmente, mas não é seguido de forma consistente";
+real022[11] = "Indicação de clientes, Parceiros / Canais, Base de clientes";
+real022[12] = "Boa";
+real022[13] = "Follow-up";
+real022[14] = "Não temos um processo estruturado de acompanhamento";
+real022[15] = "Faturamento / vendas, Número de oportunidades, Ticket médio";
+real022[16] = "São acompanhados regularmente, mas sem uma rotina definida";
+real022[17] = "Não conseguimos identificar com clareza";
+real022[18] = "Confio parcialmente";
+real022[19] = "Existe parcialmente";
+real022[20] = "Muito concentrado, a maior parte do resultado depende de um ou poucos vendedores";
+real022[21] = "O desenvolvimento acontece de forma pontual ou quando surgem problemas de performance";
+real022[22] = "CRM / ERP";
+real022[23] = "Gerar mais oportunidades de venda, Aumentar o ticket médio, Estruturar ou padronizar o processo comercial, Aumentar a previsibilidade das vendas, Melhorar a gestão comercial";
+real022[25] = "Estamos frequentemente abaixo das metas";
+real022[26] = "TER UMA OPERACAO PREVISIVEL";
+real022[27] = "rafaelgraca@icloud.com";
+real022[28] = "Aumentar a previsibilidade das vendas";
+real022[29] = "13/12/2026, 21:22:59";
+real022[30] = "f60c1fae-ca82-4e63-b4bc-67611cb1add7";
+const report022 = buildReportPayload(real022);
+assert.equal(report022.maturity, "Inconclusiva — Inconclusiva");
+assert.equal(report022.reliability, "Baixa");
+assert.equal(report022.strategic_context.priority, "Aumentar a previsibilidade das vendas");
+assert.equal(report022.profile_context.segment, "Consultoria");
+assert.deepEqual(report022.strategic_context.channels, ["Indicação de clientes", "Parceiros / Canais", "Base de clientes"]);
+assert.match(report022.attention, /tensão de percepção/);
+assert.match(report022.attention, /follow-up/i);
+assert.match(report022.directions[0], /previsibilidade das vendas/i);
+assert.match(report022.directions[1], /indicadores/i);
+assert.match(report022.directions[2], /concentração como risco a validar/i);
+
 console.log("Payload de relatório AXIS: REAL-020 estruturado; modelo editorial aprovado e pronto para tradução.");
