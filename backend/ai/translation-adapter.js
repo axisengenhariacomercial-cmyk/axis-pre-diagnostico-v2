@@ -8,17 +8,11 @@ function buildTranslationSource(report) {
   // Enviar à IA somente textos determinísticos já preparados pelo motor.
   // Respostas brutas, identificador da submissão e nome da empresa permanecem locais.
   const executive = String(report.executive || "");
-  const axisLabels = {
-    e1: "Eixo 1 — Processo comercial",
-    e2: "Eixo 2 — Indicadores e gestão",
-    e3: "Eixo 3 — Pessoas e sustentabilidade"
-  };
-  const operationAxes = Array.isArray(report.axes)
-    ? report.axes
-    : Object.entries(report.fixed_results.axes || {}).map(([key, value]) => [axisLabels[key] || key, value]);
+  // A tradução recebe apenas o contexto mínimo; classificações internas,
+  // maturidade, confiabilidade e resultados por eixo não são enviados ao modelo.
   const source_text = {
     executive_summary: executive,
-    operation_analysis: operationAxes.map(([label, classification]) => label + ": " + classification).join("\n"),
+    operation_analysis: "Leitura preliminar baseada nas respostas declaradas; os temas apresentados precisam ser aprofundados com dados e evidências da operação.",
     main_attention_point: String(report.attention || ""),
     executive_direction: (Array.isArray(report.directions) ? report.directions : []).join("\n"),
     conclusion: String(report.validation || ""),
@@ -30,7 +24,7 @@ function buildTranslationSource(report) {
   return {
     case_id: "AXIS-TRANSLATION",
     company: "Empresa avaliada",
-    fixed_results: report.fixed_results,
+    fixed_results: { engine_version: report.fixed_results.engine_version || "AXIS-V2" },
     source_text
   };
 }
