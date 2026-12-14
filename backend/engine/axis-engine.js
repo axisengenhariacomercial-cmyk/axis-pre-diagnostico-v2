@@ -95,6 +95,9 @@
     // Regra específica da Matriz: acompanhamento reativo + visibilidade parcial + confiança parcial.
     // Deve prevalecer sobre a regra genérica de inconclusividade por visibilidade parcial.
     else if ((routineReactive || routineFragile) && visibilityPartial && trustMid) result = "Em desenvolvimento";
+    // Sem clareza sobre as etapas eficazes, rotina apenas informal e confiança parcial
+    // não sustentam uma classificação positiva de gestão; preservar inconclusividade.
+    else if (visibilityAbsent && !routineStrong && trustMid) result = "Inconclusivo";
     else if (routineAbsent && visibilityAbsent && (noIndicators || trustLow)) result = "Frágil";
     else if (visibilityPartial && !routineStrong && !visibilityStrong) result = "Inconclusivo";
     else if (routineStrong && visibilityStrong && trustHigh) result = "Consistente";
