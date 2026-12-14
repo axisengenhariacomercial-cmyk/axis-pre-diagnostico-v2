@@ -91,7 +91,14 @@ function buildReportPayload(row) {
     executive,
     attention,
     directions,
-    strategic_context: { challenges, priority, performance, ambition, conversion_perception: a.q13 || "" },
+    profile_context: processed.profile_context,
+    strategic_context: {
+      challenges, priority, performance, ambition,
+      conversion_perception: a.q13 || "",
+      loss_stage: a.q14 || "",
+      channels: splitList(a.q12),
+      opportunity_system: a.q23 || ""
+    },
     validation,
     respondent: processed.respondent,
     respondent_email: processed.respondent_email,
