@@ -95,8 +95,15 @@ assert.match(report022.directions[2], /sem presumir dependência/);
 assert.match(report022.axis_analysis[0].analysis, /cada origem recebe um fluxo de atendimento e retomada/i);
 assert.match(report022.axis_analysis[1].analysis, /percepção não equivale, por si só, a uma taxa de conversão medida/i);
 assert.match(report022.axis_analysis[2].questions[0], /se ausentar/i);
-assert.match(report022.axis_analysis[1].questions[0], /conversão por etapa e canal/i);
+assert.match(report022.axis_analysis[1].questions[0], /conversão por etapa, canal/i);
 assert.doesNotMatch(report022.executive + report022.attention + report022.validation, /motor AXIS|classificou a maturidade|confiabilidade baixa|Eixo 1|Eixo 2|Eixo 3/i);
 assert.doesNotMatch(report022.attention, /fragilidade relevante|inconclusiva/i);
+assert.match(report022.executive, /diferença entre eficiência percebida e desempenho/i);
+assert.match(report022.executive, /ponto cego/i);
+assert.match(report022.executive, /Cinco frentes de desafio|5 frentes de desafio/i);
+assert.match(report022.attention, /não demonstra controle consistente/i);
+assert.match(report022.attention, /há sistema e informação/i);
+assert.match(report022.directions[2], /processo coletivo|desempenhos individuais/i);
+
 
 console.log("Payload de relatório AXIS: REAL-020 e REAL-022 estruturados; leitura editorial sem classificações internas.");
