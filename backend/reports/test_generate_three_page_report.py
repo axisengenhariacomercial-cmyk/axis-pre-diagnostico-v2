@@ -28,6 +28,12 @@ class ReportGeneratorTests(unittest.TestCase):
             ],
             "validation": "Causas e impactos precisam ser validados.",
             "source_answers": {"q11": "Parcial", "q15": "Pontual", "q20": "Não"},
+            "strategic_context": {
+                "challenges": ["Gerar oportunidades", "Aumentar previsibilidade"],
+                "priority": "Aumentar previsibilidade",
+                "performance": "Abaixo das metas",
+                "ambition": "Ter uma operação previsível"
+            },
         }
 
     def test_requires_three_axes_and_priorities(self):
@@ -68,6 +74,9 @@ class ReportGeneratorTests(unittest.TestCase):
             self.assertIn("Frágil", text)
             self.assertIn("EVIDÊNCIAS E LEITURA POR EIXO", text)
             self.assertIn("DIRECIONAMENTO PARA A INVESTIGAÇÃO", text)
+            self.assertIn("Aumentar previsibilidade", text)
+            self.assertIn("Abaixo das metas", text)
+            self.assertIn("Ter uma operação previsível", text)
 
 
 if __name__ == "__main__":
