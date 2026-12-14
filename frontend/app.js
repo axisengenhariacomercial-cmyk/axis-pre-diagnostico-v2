@@ -11,7 +11,7 @@ function render(){
  fields.innerHTML="<p>"+esc(s.description)+"</p>"+s.fields.map(f=>{
   const v=state.answers[f.id]??"";
   const label='<label'+(f.type==="checkbox"?'':' for="'+esc(f.id)+'"')+'>'+(f.question?esc(f.question)+" · ":"")+esc(f.label)+(f.required?" *":"")+"</label>";
-  if(f.type==="select")return '<div class="field">'+label+'<select id="'+esc(f.id)+'"><option value="">Selecione</option>'+f.options.map(o=>'<option value="'+esc(o)+'" '+(v===o?"selected":"")+'>'+esc(o)+'</option>').join("")+'</select></div>';
+  if(f.type==="select"){const opts=f.dependsOn==="q24"?(state.answers.q24||[]):f.options;return '<div class="field">'+label+'<select id="'+esc(f.id)+'"><option value="">'+(opts.length?"Selecione":"Selecione primeiro os desafios acima")+'</option>'+opts.map(o=>'<option value="'+esc(o)+'" '+(v===o?"selected":"")+'>'+esc(o)+'</option>').join("")+'</select></div>';}
   if(f.type==="checkbox")return '<fieldset class="field choices">'+label+f.options.map(o=>'<label class="choice"><input type="checkbox" name="'+esc(f.id)+'" value="'+esc(o)+'" '+(Array.isArray(v)&&v.includes(o)?"checked":"")+'><span>'+esc(o)+'</span></label>').join("")+'</fieldset>';
   if(f.type==="textarea")return '<div class="field">'+label+'<textarea id="'+esc(f.id)+'" rows="4" placeholder="Escreva sua resposta">'+esc(v)+'</textarea>'+(f.helper?'<p>'+esc(f.helper)+'</p>':"")+'</div>';
   return '<div class="field">'+label+'<input id="'+esc(f.id)+'" type="'+esc(f.type)+'" value="'+esc(v)+'" '+(f.id==="cnpj"?'inputmode="numeric"':"")+'></div>';
@@ -21,6 +21,14 @@ function render(){
  next.disabled=state.submitting;
  err.classList.add("hidden");
 }
+function refreshPriorityOptions(){
+ const selected=Array.from(fields.querySelectorAll('input[name="q24"]:checked')).map(x=>x.value);
+ const select=$("q25");if(!select)return;
+ const current=select.value;
+ select.innerHTML='<option value="">'+(selected.length?"Selecione":"Selecione primeiro os desafios acima")+'</option>'+selected.map(o=>'<option value="'+esc(o)+'">'+esc(o)+'</option>').join("");
+ if(selected.includes(current))select.value=current;else state.answers.q25="";
+}
+fields.addEventListener("change",event=>{if(event.target&&event.target.name==="q24")refreshPriorityOptions();});
 function save(){
  steps[state.step].fields.forEach(f=>{
   if(f.type==="checkbox")state.answers[f.id]=Array.from(fields.querySelectorAll('input[name="'+f.id+'"]:checked')).map(x=>x.value);
