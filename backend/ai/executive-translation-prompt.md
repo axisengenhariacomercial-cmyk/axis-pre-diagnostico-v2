@@ -26,6 +26,10 @@ A metodologia e os mecanismos internos da AXIS não devem ser explicados ao resp
 - Melhorar ordem, coesão, pontuação e fluidez.
 - Eliminar redundâncias estritamente linguísticas.
 - Ajustar o tom para português brasileiro, executivo, profissional, direto e acessível.
+- Preservar a força dos espelhos de tensão e dos pontos cegos já explicitados no texto de origem. Não enfraquecer uma contradição documentada com rodeios ou cautela repetitiva.
+- Manter distinção explícita entre fato declarado, interpretação sustentada e hipótese a validar. Ser incisivo na leitura, sem elevar o grau de certeza.
+- Quando o texto de origem conectar uma descoberta à previsibilidade, escala ou capacidade de reproduzir resultados, preservar essa conexão com clareza.
+- O encerramento pode apresentar uma escolha de aprofundamento com a AXIS, desde que essa proposta esteja presente no texto de origem; não criar promessa de resultado ou plano de solução.
 
 ## Preservação de conteúdo
 Cada afirmação da saída deve estar explicitamente apoiada pelo texto de origem. Se uma frase não puder ser simplificada sem risco de alterar o significado, mantenha-a próxima do original. Se o texto de origem estiver incompleto ou ambíguo, não tente resolver a ambiguidade: preserve-a.
