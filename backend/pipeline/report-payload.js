@@ -110,12 +110,7 @@ function buildReportPayload(row) {
       ? "Analisar a distribuição de vendas e oportunidades por vendedor e verificar quanto do resultado está concentrado nos principais contribuidores. Investigar como abordagens eficazes são documentadas, compartilhadas e desenvolvidas na equipe; testar cenários de ausência sem presumir dependência antes da análise."
       : buildDirections(a)[2]
   ];
-  const validation = [
-    "As classificações, a maturidade e a confiabilidade são resultados determinísticos do motor AXIS V2 e não podem ser alterados pela camada de tradução executiva.",
-    "A prioridade e a ambição registradas refletem a percepção do respondente; devem orientar a investigação, não ser tratadas como evidência de causa.",
-    "Causas, impactos operacionais e prioridades definitivas dependem de investigação, evidências e validação na auditoria comercial completa.",
-    "Respostas desconhecidas ou insuficientes não devem ser convertidas automaticamente em fragilidade."
-  ].join(" ");
+  const validation = "As hipóteses e os pontos de atenção deste pré-diagnóstico precisam ser confrontados com dados históricos, registros do CRM, critérios comerciais, rotinas de gestão e distribuição dos resultados. Somente essa verificação permitirá confirmar causas, dimensionar impactos e definir prioridades definitivas.";
 
   const tensions = [];
   if (hasPerceptionTension) tensions.push({title:"Conversão percebida versus resultado",analysis:"A conversão é avaliada positivamente, enquanto o desempenho é relatado abaixo das metas. É necessário verificar volume, qualidade das oportunidades e conversão por etapa antes de atribuir a diferença a uma causa."});
