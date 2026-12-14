@@ -84,6 +84,12 @@ def make_pdf(case, output_dir):
         p("AXIS", "AXBrand3"), p("ENGENHARIA COMERCIAL · INTELIGÊNCIA DE OPERAÇÕES", "AXKicker3"),
         Spacer(1, 7*mm), p("PRÉ-DIAGNÓSTICO DA OPERAÇÃO COMERCIAL", "AXTitle3"),
         p(f"{case['company']} · Respondido em {case.get('date') or 'não informado'}", "AXSmall3"),
+        p(" · ".join(x for x in [
+            (case.get("profile_context") or {}).get("segment"),
+            (case.get("profile_context") or {}).get("business_model"),
+            ("Faturamento: " + (case.get("profile_context") or {}).get("revenue_range", "")) if (case.get("profile_context") or {}).get("revenue_range") else "",
+            ("Equipe comercial: " + (case.get("profile_context") or {}).get("team_size", "")) if (case.get("profile_context") or {}).get("team_size") else ""
+        ] if x), "AXSmall3"),
         p("LEITURA EXECUTIVA", "AXSubTitle3"), p(case["executive"])
     ]
     summary = [
@@ -161,6 +167,12 @@ def make_pdf(case, output_dir):
         context_rows.append([p("DESEMPENHO X METAS", "AXCellBold3"), p(context["performance"], "AXCell3")])
     if context.get("ambition"):
         context_rows.append([p("AMBIÇÃO DECLARADA", "AXCellBold3"), p(context["ambition"], "AXCell3")])
+    if context.get("channels"):
+        context_rows.append([p("CANAIS DE OPORTUNIDADES", "AXCellBold3"), p("; ".join(context["channels"]), "AXCell3")])
+    if context.get("conversion_perception") or context.get("loss_stage"):
+        context_rows.append([p("CONVERSÃO / PERDA PERCEBIDA", "AXCellBold3"), p("Conversão: " + (context.get("conversion_perception") or "não informada") + " · Maior perda: " + (context.get("loss_stage") or "não informada"), "AXCell3")])
+    if context.get("opportunity_system"):
+        context_rows.append([p("REGISTRO DE OPORTUNIDADES", "AXCellBold3"), p(context["opportunity_system"], "AXCell3")])
     if context_rows:
         ct = Table(context_rows, colWidths=[42*mm,124*mm])
         ct.setStyle(TableStyle([
