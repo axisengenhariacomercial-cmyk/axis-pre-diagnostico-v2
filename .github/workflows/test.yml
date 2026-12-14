@@ -6,9 +6,11 @@ on:
       - integracao/main-axis-v2
       - testes-motor-iniciais
       - homologacao/real-020-pipeline
+      - work/template-four-pages
   pull_request:
     branches:
       - main
+      - integracao/main-axis-v2
       - testes-motor-iniciais
 
 jobs:
@@ -65,5 +67,5 @@ jobs:
         run: node backend/pipeline/render-report.test.js
       - name: Testar cliente de e-mail Resend
         run: node backend/pipeline/resend-email-client.test.js
-      - name: Testar PDF de três páginas
-        run: python -m unittest discover -s backend/reports -p "test_*.py"
+      - name: Testar novo template de quatro páginas
+        run: python -m unittest discover -s backend/reports -p "test_generate_four_page_report.py"
