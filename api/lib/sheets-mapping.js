@@ -38,6 +38,19 @@ function text(value) {
 function list(value) {
   return Array.isArray(value) ? value.map(text).filter(Boolean).join(", ") : text(value);
 }
+function digits(value) { return String(value || "").replace(/\D/g, ""); }
+function isValidCnpj(value) {
+  const d = digits(value);
+  if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return false;
+  const check = (base, weights) => { const sum = weights.reduce((total, weight, i) => total + Number(base[i]) * weight, 0); const r = sum % 11; return r < 2 ? 0 : 11 - r; };
+  const first = check(d.slice(0, 12), [5,4,3,2,9,8,7,6,5,4,3,2]);
+  const second = check(d.slice(0, 12) + first, [6,5,4,3,2,9,8,7,6,5,4,3,2]);
+  return Number(d[12]) === first && Number(d[13]) === second;
+}
+function isValidBrazilianPhone(value) {
+  let d = digits(value); if (d.startsWith("55") && d.length > 11) d = d.slice(2);
+  return (d.length === 10 || d.length === 11) && /^[1-9][0-9]$/.test(d.slice(0,2)) && !/^([0-9])\1+$/.test(d.slice(2));
+}
 
 function toSheetRow(payload, { submittedAt, token }) {
   const a = payload?.answers || {};
@@ -69,7 +82,9 @@ function toSheetRow(payload, { submittedAt, token }) {
     "",                                 // 25 Prioridade duplicada: histórico Typeform deixa esta ocorrência vazia
     text(a.q26),                        // 26 Q26
     text(a.q27),                        // 27 Q27
-    text(a.email),                      // 28 E-mail profissional (ocorrência preenchida no histórico)
+  if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(text(a.email))) return "E-mail inválido. Informe um endereço como nome@empresa.com.br.";
+  if (text(a.cnpj) && !isValidCnpj(a.cnpj)) return "CNPJ inválido. Informe os 14 dígitos com verificadores válidos.";
+  if (!isValidBrazilianPhone(a.whatsapp)) return "WhatsApp inválido. Informe DDD e telefone brasileiro com 10 ou 11 dígitos.";
     text(a.q25),                        // 29 Prioridade (ocorrência preenchida no histórico)
     text(submittedAt),                  // 30 Submitted At
     text(token)                         // 31 Token
