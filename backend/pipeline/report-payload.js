@@ -75,7 +75,7 @@ function buildReportPayload(row) {
   const hasPeopleRisk = /muito concentrado/i.test(a.q21 || "") &&
     /pontual|não existe um processo estruturado/i.test(a.q22 || "");
   const executive = [
-    "Este pré-diagnóstico oferece uma leitura preliminar, construída exclusivamente a partir das respostas declaradas. O motor AXIS V2 classificou a maturidade como " + maturity + " — " + fixed.maturity_label + ", com confiabilidade " + fixed.reliability + ".",
+    "Este pré-diagnóstico oferece uma leitura preliminar da operação comercial, construída exclusivamente a partir das respostas declaradas. Ele organiza os principais sinais identificados e indica questões que merecem investigação antes de qualquer conclusão definitiva.",
     "A prioridade informada é " + (priority ? priority.toLowerCase() : "não informada") + (performance ? ". Sobre o atingimento das metas, o respondente relata que está " + performance.toLowerCase() : "") + ".",
     hasPerceptionTension
       ? "Um ponto que merece atenção é a coexistência de duas percepções: a conversão é avaliada como " + a.q13.toLowerCase() + ", enquanto o desempenho é descrito como frequentemente abaixo das metas. As respostas não explicam essa diferença; será necessário verificar volume e qualidade das oportunidades, critérios usados para avaliar conversão e resultados por etapa."
@@ -117,25 +117,25 @@ function buildReportPayload(row) {
       ? "A concentração de resultados em um ou poucos vendedores, junto ao desenvolvimento pontual, pode limitar a continuidade e a replicabilidade do desempenho. Trata-se de risco a validar, não de dependência operacional comprovada."
       : "",
     !hasPerceptionTension && !hasFollowUpGap && !hasVisibilityGap && !hasPeopleRisk
-      ? contextSignals.join(" ") || ("O motor sinalizou dimensões para aprofundamento: " + attentionAxes.map(item => item.label + " (" + item.classification + ")").join("; ") + ". As classificações não comprovam, isoladamente, causas ou impactos.")
+      ? contextSignals.join(" ") || "As respostas destacam temas que merecem aprofundamento. A análise deve considerar o contexto da operação e ser confrontada com registros e evidências antes de estabelecer prioridades definitivas."
       : ""
   ].filter(Boolean).join(" ");
 
   const directions = [
     hasFollowUpGap
-      ? "Reconstruir a jornada das oportunidades desde a entrada até o ganho ou a perda: identificar origem e canal, responsável, tempo até o primeiro contato, frequência e prazo das retomadas, critérios de avanço e motivo de encerramento. Confrontar a etapa de follow-up com os resultados por etapa para verificar onde a conversão se interrompe."
+      ? "Priorizar o fluxo de acompanhamento das oportunidades: mapear como cada contato recebido por indicação, parceiros ou base de clientes ganha responsável, próximo passo e prazo de retomada. Confrontar esse percurso com os motivos de perda e a conversão por etapa para verificar se o follow-up está contribuindo para a perda de oportunidades — sem presumir que seja a única causa."
       : buildDirections(a)[0],
     hasVisibilityGap
-      ? "Auditar a base de gestão: conferir quais indicadores são registrados no " + (a.q23 || "sistema utilizado") + ", suas definições, origem, atualização e consistência histórica. Em seguida, verificar se existe uma cadência de análise que permita comparar oportunidades, conversão e metas e identificar desvios por canal e etapa."
+      ? "Examinar a base de gestão: conferir quais indicadores são registrados no " + (a.q23 || "sistema utilizado") + ", suas definições, origem, atualização e consistência histórica. Em seguida, verificar se existe uma cadência de análise que permita comparar oportunidades, conversão e metas e identificar desvios por canal e etapa."
       : buildDirections(a)[1],
     hasPeopleRisk
       ? "Analisar a distribuição de vendas e oportunidades por vendedor e verificar quanto do resultado está concentrado nos principais contribuidores. Investigar como abordagens eficazes são documentadas, compartilhadas e desenvolvidas na equipe; testar cenários de ausência sem presumir dependência antes da análise."
       : buildDirections(a)[2]
   ];
   const validation = [
-    "As classificações, a maturidade e a confiabilidade são resultados determinísticos do motor AXIS V2 e não podem ser alterados pela camada de tradução executiva.",
+    "Esta leitura é preliminar e foi construída a partir das respostas declaradas pelo respondente.",
     "A prioridade e a ambição registradas refletem a percepção do respondente; devem orientar a investigação, não ser tratadas como evidência de causa.",
-    "Causas, impactos operacionais e prioridades definitivas dependem de investigação, evidências e validação na auditoria comercial completa.",
+    "Causas e impactos operacionais ou financeiros não são estabelecidos apenas pelas respostas do formulário; dependem de investigação e validação com evidências da operação.",
     "Respostas desconhecidas ou insuficientes não devem ser convertidas automaticamente em fragilidade."
   ].join(" ");
 
