@@ -10,7 +10,7 @@ const row = [
   "Não conseguimos identificar com clareza", "Confio pouco", "Não",
   "Relativamente distribuído, existe diferença de performance, mas o resultado é bem distribuído",
   "O desenvolvimento acontece de forma pontual ou quando surgem problemas de performance",
-  "Gerar mais oportunidades de venda, Aumentar o ticket médio, Estruturar ou padronizar o processo comercial, Aumentar a previsibilidade das vendas, Melhorar a gestão comercial", "", "Estamos frequentemente abaixo das metas", "TER UMA OPERACAO PREVISIVEL", "teste@example.com", "Aumentar a previsibilidade das vendas", "11/12/2026, 17:05:11",
+  "CRM / ERP", "Gerar mais oportunidades de venda, Aumentar o ticket médio, Estruturar ou padronizar o processo comercial, Aumentar a previsibilidade das vendas, Melhorar a gestão comercial", "", "Estamos frequentemente abaixo das metas", "TER UMA OPERACAO PREVISIVEL", "teste@example.com", "Aumentar a previsibilidade das vendas", "11/12/2026, 17:05:11",
   "8205ebf1-5aa2-4ce6-a702-e4074f04790d"
 ];
 const report = buildReportPayload(row);
