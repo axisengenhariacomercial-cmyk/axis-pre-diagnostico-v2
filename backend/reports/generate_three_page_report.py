@@ -96,34 +96,13 @@ def make_pdf(case, output_dir):
         ] if x), "AXSmall3"),
         p("LEITURA EXECUTIVA", "AXSubTitle3"), p(case["executive"])
     ]
-    summary = [
-        [p("MATURIDADE", "AXKicker3"), p("CONFIABILIDADE DAS RESPOSTAS", "AXKicker3")],
-        [p(case["maturity"], "AXCellBold3"), p(case["reliability"], "AXCellBold3")]
-    ]
-    t = Table(summary, colWidths=[83*mm, 83*mm])
-    t.setStyle(TableStyle([
-        ("BACKGROUND",(0,0),(-1,-1),LIGHT), ("BOX",(0,0),(-1,-1),.6,GOLD),
-        ("INNERGRID",(0,0),(-1,-1),.35,GOLD), ("VALIGN",(0,0),(-1,-1),"MIDDLE"),
-        ("LEFTPADDING",(0,0),(-1,-1),8), ("RIGHTPADDING",(0,0),(-1,-1),8),
-        ("TOPPADDING",(0,0),(-1,-1),7), ("BOTTOMPADDING",(0,0),(-1,-1),7)
-    ]))
-    story += [t, p("CLASSIFICAÇÃO DOS EIXOS", "AXSubTitle3")]
-    axis_rows = [[p("EIXO", "AXWhite3"), p("LEITURA DO MOTOR", "AXWhite3")]]
-    axis_rows += [[p(a, "AXCellBold3"), p(v, "AXCell3")] for a, v in case["axes"]]
-    at = Table(axis_rows, colWidths=[83*mm,83*mm], repeatRows=1)
-    at.setStyle(TableStyle([
-        ("BACKGROUND",(0,0),(-1,0),NAVY), ("GRID",(0,0),(-1,-1),.35,colors.lightgrey),
-        ("VALIGN",(0,0),(-1,-1),"TOP"), ("LEFTPADDING",(0,0),(-1,-1),7),
-        ("RIGHTPADDING",(0,0),(-1,-1),7), ("TOPPADDING",(0,0),(-1,-1),6),
-        ("BOTTOMPADDING",(0,0),(-1,-1),6)
-    ]))
-    story += [at, p("PRINCIPAL PONTO DE ATENÇÃO", "AXSubTitle3"), p(case["attention"]),
+    story += [p("PRINCIPAL PONTO DE ATENÇÃO", "AXSubTitle3"), p(case["attention"]),
               p("Esta é uma leitura preliminar baseada nas respostas declaradas. Não representa auditoria nem comprovação independente da operação.", "AXSmall3"),
               PageBreak()]
 
     # PÁGINA 2 — evidências declaradas e interpretação
-    story += [p("EVIDÊNCIAS E LEITURA POR EIXO", "AXTitle3"),
-              p("As respostas abaixo são apresentadas como declarações do respondente. Elas não equivalem, isoladamente, a evidências documentais ou observação direta.", "AXSmall3")]
+    story += [p("PONTOS OBSERVADOS NAS RESPOSTAS", "AXTitle3"),
+              p("As informações abaixo organizam os principais temas declarados e os pontos que merecem aprofundamento.", "AXSmall3")]
     answers = case.get("source_answers") or {}
     question_labels = [
         ("q11", "Processo comercial definido"),
@@ -149,22 +128,12 @@ def make_pdf(case, output_dir):
     story += [et, Spacer(1, 3*mm)]
     operation_analysis = translated.get("operation_analysis", "").strip() if case.get("translation_status") == "VALIDATED" else ""
     if operation_analysis:
-        story.append(p("LEITURA DOS TRÊS EIXOS", "AXSubTitle3"))
+        story.append(p("LEITURA EXECUTIVA DOS PONTOS DE ATENÇÃO", "AXSubTitle3"))
         for line in operation_analysis.splitlines():
             line = line.strip()
-            if not line:
-                continue
-            if line.startswith("Eixo "):
-                story.append(p(line, "AXAxisHead3"))
-            elif line.startswith("Perguntas para aprofundamento:"):
-                story.append(p(line, "AXAxisQuestion3"))
-            else:
+            if line:
                 story.append(p(line, "AXAxisText3"))
-    story += [
-              p("COMO INTERPRETAR", "AXSubTitle3"),
-              p("O motor AXIS V2 aplica regras determinísticas às respostas para classificar os três eixos e a maturidade. A classificação não deve ser confundida com uma conclusão sobre causas, desempenho financeiro ou impacto operacional comprovado."),
-              p(f"Versão do motor: {case.get('engine_version') or (case.get('fixed_results') or {}).get('engine_version') or 'não informada'}.", "AXSmall3"),
-              PageBreak()]
+    story += [PageBreak()]
 
     # PÁGINA 3 — prioridades e limites da leitura
     story += [p("DIRECIONAMENTO PARA A INVESTIGAÇÃO", "AXTitle3")]
@@ -193,14 +162,14 @@ def make_pdf(case, output_dir):
             ("TOPPADDING",(0,0),(-1,-1),4), ("BOTTOMPADDING",(0,0),(-1,-1),4)
         ]))
         story += [p("CONTEXTO E PRIORIDADE DO RESPONDENTE", "AXSubTitle3"), ct, Spacer(1, 2*mm)]
-    story.append(p("PRIORIDADES PARA A AUDITORIA COMERCIAL", "AXSubTitle3"))
+    story.append(p("PRIORIDADES DE APROFUNDAMENTO", "AXSubTitle3"))
     for idx, direction in enumerate(case["directions"], 1):
         story.append(KeepTogether([
             p(f"{idx:02d}  ·  {direction}", "AXBody3"),
             Spacer(1, 2*mm)
         ]))
-    story += [p("O QUE PRECISA SER VALIDADO", "AXSubTitle3"), p(case["validation"]),
-              p("CONCLUSÃO E PRÓXIMO PASSO", "AXSubTitle3"),
+    story += [p("PONTOS QUE MERECEM VALIDAÇÃO", "AXSubTitle3"), p(case["validation"]),
+              p("PRÓXIMO PASSO", "AXSubTitle3"),
               p(translated.get("next_step", "").strip() if case.get("translation_status") == "VALIDATED" and translated.get("next_step", "").strip() else "O pré-diagnóstico organiza percepções e aponta onde aprofundar a análise. A auditoria completa deverá confrontar essas declarações com dados do funil, registros do CRM, rotinas, entrevistas e evidências de execução, antes de concluir causas, impactos e prioridades definitivas."),
               Spacer(1, 4*mm),
               p("IMPORTANTE", "AXSubTitle3"),
