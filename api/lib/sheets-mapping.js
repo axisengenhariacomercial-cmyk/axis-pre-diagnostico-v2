@@ -82,10 +82,7 @@ function toSheetRow(payload, { submittedAt, token }) {
     "",                                 // 25 Prioridade duplicada: histórico Typeform deixa esta ocorrência vazia
     text(a.q26),                        // 26 Q26
     text(a.q27),                        // 27 Q27
-  if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(text(a.email))) return "E-mail inválido. Informe um endereço como nome@empresa.com.br.";
-  if (text(a.cnpj) && !isValidCnpj(a.cnpj)) return "CNPJ inválido. Informe os 14 dígitos com verificadores válidos.";
-  if (!isValidBrazilianPhone(a.whatsapp)) return "WhatsApp inválido. Informe DDD e telefone brasileiro com 10 ou 11 dígitos.";
-    text(a.q25),                        // 29 Prioridade (ocorrência preenchida no histórico)
+    text(a.q25),                        // 29 Prioridade (ocorrência preenchida no histórico)                        // 29 Prioridade (ocorrência preenchida no histórico)
     text(submittedAt),                  // 30 Submitted At
     text(token)                         // 31 Token
   ];
