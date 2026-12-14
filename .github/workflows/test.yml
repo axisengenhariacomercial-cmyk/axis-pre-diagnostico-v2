@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - integracao/main-axis-v2
+      - work/axis-analytical-value
       - testes-motor-iniciais
       - homologacao/real-020-pipeline
   pull_request:
