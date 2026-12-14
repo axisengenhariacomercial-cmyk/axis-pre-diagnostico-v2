@@ -33,6 +33,28 @@ function buildDirections(a) {
   return out;
 }
 
+function buildAxisAnalysis(a, fixed) {
+  const lowReliability = fixed.reliability === "Baixa" || /inconclusiv/i.test(String(fixed.maturity || ""));
+  const confidenceNote = lowReliability
+    ? "Como a confiabilidade foi classificada como baixa e a maturidade como inconclusiva, estas respostas permitem levantar perguntas, mas não sustentar conclusões sobre a operação."
+    : "Esta leitura organiza relações entre respostas declaradas; não comprova causas nem impactos e precisa ser confrontada com evidências da operação.";
+  const e1 = /follow-up/i.test(a.q14 || "") && /não temos um processo estruturado|pontual|sem um padrão/i.test(a.q15 || "")
+    ? "O respondente aponta o follow-up como etapa em que mais oportunidades são perdidas e declara que o acompanhamento ocorre sem estrutura ou de forma pontual. A combinação sugere investigar como são definidos responsáveis, próximos passos e prazos de retomada."
+    : "As respostas sobre processo e acompanhamento devem ser lidas em conjunto para verificar se as etapas comerciais têm critérios, responsáveis e continuidade reconhecíveis.";
+  let e2 = /sem uma rotina|de forma eventual|apenas quando surge/i.test(a.q17 || "") || /não conseguimos identificar|não temos dados suficientes/i.test(a.q18 || "")
+    ? "O respondente relata acompanhamento de indicadores sem rotina definida e dificuldade para identificar com clareza as etapas mais eficazes. Isso sugere uma pergunta gerencial: os indicadores disponíveis permitem localizar em que etapa as oportunidades avançam ou deixam de avançar?"
+    : "As respostas sobre indicadores, cadência e leitura das etapas devem ser aprofundadas para entender como os dados são usados nas decisões comerciais.";
+  if (/abaixo das metas/i.test(a.q26 || "") && /boa|muito boa/i.test(a.q13 || "")) e2 += " Há uma tensão entre a percepção de conversão (" + a.q13.toLowerCase() + ") e o relato de desempenho frequentemente abaixo das metas. As respostas não explicam essa diferença; vale confrontar volume, qualidade, ticket e conversão por etapa.";
+  const e3 = /muito concentrado/i.test(a.q21 || "") && /pontual|não existe um processo estruturado/i.test(a.q22 || "")
+    ? "O respondente declara concentração dos resultados em poucos vendedores e desenvolvimento da equipe de forma pontual. A combinação levanta uma questão sobre replicabilidade: quais práticas sustentam os resultados dos principais vendedores e como são compartilhadas?"
+    : "As respostas sobre distribuição dos resultados e desenvolvimento da equipe merecem ser relacionadas para entender como o conhecimento comercial é compartilhado e como o desempenho pode ser reproduzido.";
+  return [
+    { key: "e1", label: "Eixo 1 — Processo comercial", analysis: e1, questions: ["Como uma oportunidade recebe responsável, próximo passo e prazo de retomada?", "Em que etapa e por qual motivo as oportunidades são encerradas ou deixam de avançar?"] },
+    { key: "e2", label: "Eixo 2 — Indicadores e gestão", analysis: e2, questions: ["Quais indicadores permitem identificar conversão por etapa, canal e vendedor?", "Com que frequência esses dados são analisados e que decisões recentes foram tomadas a partir deles?"] },
+    { key: "e3", label: "Eixo 3 — Pessoas e sustentabilidade", analysis: e3, questions: ["Quanto do resultado está concentrado nos principais vendedores e como isso varia ao longo do tempo?", "Quais práticas de desempenho são documentadas, compartilhadas e desenvolvidas no restante da equipe?"] }
+  ].map(item => ({ ...item, confidence_note: confidenceNote }));
+}
+
 function buildReportPayload(row) {
   const processed = processSheetRow(row);
   const fixed = processed.fixed_results;
@@ -124,6 +146,7 @@ function buildReportPayload(row) {
     maturity: maturity + " — " + fixed.maturity_label,
     reliability: fixed.reliability,
     axes,
+    axis_analysis: buildAxisAnalysis(a, fixed),
     attention_axes: attentionAxes,
     executive,
     attention,
