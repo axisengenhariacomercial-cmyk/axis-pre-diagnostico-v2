@@ -82,7 +82,7 @@ function toSheetRow(payload, { submittedAt, token }) {
     "",                                 // 25 Prioridade duplicada: histórico Typeform deixa esta ocorrência vazia
     text(a.q26),                        // 26 Q26
     text(a.q27),                        // 27 Q27
-    "",                                 // 28 E-mail duplicado: histórico Typeform deixa esta ocorrência vazia
+    text(a.email),                      // 28 E-mail profissional
     text(a.q25),                        // 29 Prioridade (ocorrência preenchida no histórico)
     text(submittedAt),                  // 30 Submitted At
     text(token)                         // 31 Token
