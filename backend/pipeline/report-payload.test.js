@@ -72,7 +72,7 @@ assert.equal(report022.reliability, "Baixa");
 assert.equal(report022.axis_analysis.length, 3);
 assert.match(report022.axis_analysis[0].confidence_note, /confiabilidade foi classificada como baixa/i);
 assert.match(report022.axis_analysis[0].analysis, /respondente aponta o follow-up/i);
-assert.match(report022.axis_analysis[1].analysis, /não explica essa diferença/i);
+assert.match(report022.axis_analysis[1].analysis, /não explicam essa diferença/i);
 assert.match(report022.axis_analysis[2].analysis, /replicabilidade/i);
 assert.ok(report022.axis_analysis.every(axis => axis.questions.length === 2));
 
