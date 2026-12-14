@@ -90,7 +90,7 @@ assert.match(report022.executive, /diferença entre eficiência percebida e dese
 assert.match(report022.executive, /capacidade de reproduzir o desempenho ainda precisa ser demonstrada/);
 assert.match(report022.executive, /não comprovam isoladamente causas ou impactos/);
 assert.match(report022.directions[0], /responsáveis, próximo passo, prazo de retomada/i);
-assert.match(report022.directions[1], /cadência de análise/);
+assert.match(report022.directions[1], /leituras gerenciais hoje faltam/);
 assert.match(report022.directions[2], /difíceis de escalar/);
 assert.match(report022.axis_analysis[0].analysis, /cada origem recebe um fluxo de atendimento e retomada/i);
 assert.match(report022.axis_analysis[1].analysis, /percepção não equivale, por si só, a uma taxa de conversão medida/i);
