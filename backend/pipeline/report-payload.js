@@ -82,16 +82,16 @@ function buildReportPayload(row) {
     "Este pré-diagnóstico oferece uma leitura preliminar da operação comercial, construída exclusivamente a partir das respostas declaradas. Ele organiza os principais sinais identificados e indica questões que merecem investigação antes de qualquer conclusão definitiva.",
     "A prioridade informada é " + (priority ? priority.toLowerCase() : "não informada") + (performance ? ". Sobre o atingimento das metas, o respondente relata que está " + performance.toLowerCase() : "") + ".",
     hasPerceptionTension
-      ? "Existe uma tensão objetiva entre a conversão percebida como " + a.q13.toLowerCase() + " e o desempenho frequentemente abaixo das metas. Além disso, o follow-up é apontado como principal etapa de perda. A leitura atual da conversão, portanto, não está explicando o resultado alcançado: há oportunidades que não avançam e uma diferença entre eficiência percebida e desempenho que precisa ser esclarecida com dados por etapa, canal e vendedor."
+      ? "A conversão é percebida como " + a.q13.toLowerCase() + ", mas o desempenho fica frequentemente abaixo das metas. Essa distância ainda não está explicada pelos indicadores declarados e precisa ser examinada por etapa, canal e vendedor."
       : "",
     hasFollowUpGap
-      ? "O follow-up é apontado como a etapa de maior perda, mas a empresa declara não possuir um processo estruturado de acompanhamento. Isso revela um ponto cego concreto: a operação reconhece onde perde oportunidades, mas ainda não demonstra controle consistente sobre responsáveis, próximos passos e prazos de retomada."
+      ? "O follow-up concentra a perda percebida, embora não exista um processo estruturado de acompanhamento. Falta verificar se cada oportunidade tem responsável, próximo passo e prazo de retomada definidos."
       : "",
     hasVisibilityGap
-      ? "A empresa já utiliza CRM / ERP e acompanha faturamento, oportunidades e ticket médio. Ainda assim, não possui rotina definida de análise, não identifica claramente as etapas mais eficazes e confia apenas parcialmente nos dados. O ponto cego não é simplesmente falta de informação: é a ausência de uma leitura gerencial confiável que mostre onde a receita avança ou trava."
+      ? "Embora utilize CRM / ERP e acompanhe faturamento, oportunidades e ticket médio, a empresa não possui rotina definida de análise nem clareza sobre as etapas mais eficazes. A confiança parcial nos dados limita a leitura de onde o funil avança ou perde força."
       : "",
     hasPeopleRisk
-      ? "A concentração do resultado em poucos vendedores, somada ao desenvolvimento pontual da equipe e à execução parcial do processo, expõe a previsibilidade à variação da execução individual. A capacidade de reproduzir o desempenho ainda precisa ser demonstrada por evidências de distribuição de resultados e práticas compartilhadas."
+      ? "O resultado concentrado em poucos vendedores e o desenvolvimento pontual levantam uma questão de escala: quanto do desempenho depende de práticas individuais ainda não compartilhadas pela equipe?"
       : "",
     hasBroadChallengeSet
       ? "A empresa assinalou " + challenges.length + " frentes de desafio simultâneas, mas escolheu previsibilidade como prioridade. Essa amplitude, em uma operação com equipe de " + (processed.profile_context.team_size || "tamanho não informado") + ", reforça a necessidade de investigar como processo, indicadores, gestão e pessoas estão organizados em conjunto — não apenas tratar cada desafio isoladamente."
@@ -115,16 +115,16 @@ function buildReportPayload(row) {
   else if (/muito concentrado/i.test(a.q21 || "")) contextSignals.push("A concentração de resultados em um ou poucos vendedores representa um risco potencial de sustentabilidade que precisa ser validado com dados de desempenho e continuidade.");
   const attention = [
     hasPerceptionTension
-      ? "A conversão é percebida como " + a.q13.toLowerCase() + ", mas a empresa relata desempenho frequentemente abaixo das metas e aponta o follow-up como principal etapa de perda. A percepção de boa conversão não explica, por si só, o resultado. O ponto cego é a ausência de uma leitura que conecte volume, avanço por etapa, canal, ticket e resultado."
+      ? "O principal ponto de atenção é a distância entre a conversão percebida e o resultado frente às metas. Sem conectar volume, avanço por etapa, canal e ticket, a empresa não consegue explicar essa diferença nem localizar com precisão onde as oportunidades deixam de avançar."
       : "",
     hasFollowUpGap
-      ? "A empresa identifica o follow-up como etapa de maior perda, mas declara não ter acompanhamento estruturado. Reconhece o ponto de vazamento, porém ainda não demonstra controle sobre a continuidade das oportunidades — uma lacuna diretamente ligada à previsibilidade do pipeline."
+      ? "O follow-up aparece como principal ponto de perda e não há acompanhamento estruturado. A investigação deve verificar como essa descontinuidade afeta a evolução e a previsibilidade do pipeline."
       : "",
     hasVisibilityGap
-      ? "Mesmo com CRM / ERP e indicadores acompanhados, a ausência de rotina, a baixa clareza sobre etapas eficazes e a confiança apenas parcial nos dados impedem uma leitura segura de onde a receita trava. Há sistema e informação, mas a gestão ainda não demonstra conseguir convertê-los em visibilidade confiável do funil."
+      ? "O sistema e os indicadores existentes ainda não se traduzem em uma leitura confiável do funil: faltam rotina de análise, clareza sobre etapas eficazes e confiança plena nos registros."
       : "",
     hasPeopleRisk
-      ? "A concentração do resultado em poucos vendedores, combinada ao desenvolvimento pontual e à execução parcial do processo, expõe a operação à oscilação quando a performance individual varia. É necessário verificar quanto do desempenho está documentado e pode ser reproduzido pela equipe."
+      ? "A concentração do resultado e o desenvolvimento pontual podem limitar a reprodução do desempenho. É preciso verificar quais práticas estão documentadas e são compartilhadas pela equipe."
       : "",
     !hasPerceptionTension && !hasFollowUpGap && !hasVisibilityGap && !hasPeopleRisk
       ? contextSignals.join(" ") || "As respostas destacam temas que merecem aprofundamento. A análise deve considerar o contexto da operação e ser confrontada com registros e evidências antes de estabelecer prioridades definitivas."
