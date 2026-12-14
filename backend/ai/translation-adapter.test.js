@@ -7,6 +7,7 @@ const report = {
   executive: "Leitura preliminar baseada nas respostas declaradas.",
   attention: "Aprofundar indicadores.",
   directions: ["Validar processo.", "Examinar indicadores.", "Investigar equipe."],
+  axis_analysis: [{ key: "e1", analysis: "O follow-up foi apontado como ponto de perda.", questions: ["Quem retoma a oportunidade?", "Em quanto tempo?"], confidence_note: "Leitura baseada nas respostas declaradas." }],
   validation: "Resultados fixos não podem ser alterados.",
   source_answers: { q11: "Processo parcial", q16: "Acompanha vendas" },
   fixed_results: { maturity: "N2", reliability: "Média", axes: { e1: "Em desenvolvimento" } }
@@ -16,6 +17,10 @@ assert.equal(source.case_id, "AXIS-TRANSLATION");
 assert.equal(source.company, "Empresa avaliada");
 assert.deepEqual(source.fixed_results, report.fixed_results);
 assert.deepEqual(Object.keys(source.source_text).sort(), [...TEXT_FIELDS].sort());
+assert.match(source.source_text.operation_analysis, /O follow-up foi apontado como ponto de perda/);
+assert.match(source.source_text.operation_analysis, /Quem retoma a oportunidade/);
+assert.doesNotMatch(source.source_text.operation_analysis, /Eixo 1|Fragilidade|Em desenvolvimento|Leitura baseada nas respostas declaradas/);
+assert.match(source.source_text.next_step, /não antecipa conclusões nem promete resultados/);
 assert.equal(JSON.stringify(source).includes(report.id), false);
 assert.equal(JSON.stringify(source).includes(report.company), false);
 assert.equal(JSON.stringify(source).includes("Processo parcial"), false);

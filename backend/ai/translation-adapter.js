@@ -8,21 +8,17 @@ function buildTranslationSource(report) {
   // Enviar à IA somente textos determinísticos já preparados pelo motor.
   // Respostas brutas, identificador da submissão e nome da empresa permanecem locais.
   const executive = String(report.executive || "");
-  const axisLabels = {
-    e1: "Eixo 1 — Processo comercial",
-    e2: "Eixo 2 — Indicadores e gestão",
-    e3: "Eixo 3 — Pessoas e sustentabilidade"
-  };
-  const operationAxes = Array.isArray(report.axes)
-    ? report.axes
-    : Object.entries(report.fixed_results.axes || {}).map(([key, value]) => [axisLabels[key] || key, value]);
+  const axisAnalysis = Array.isArray(report.axis_analysis) ? report.axis_analysis : [];
+  const operation_analysis = axisAnalysis.map(detail =>
+    detail.analysis + "\nPerguntas para aprofundamento: " + detail.questions.join(" ")
+  ).join("\n\n");
   const source_text = {
     executive_summary: executive,
-    operation_analysis: operationAxes.map(([label, classification]) => label + ": " + classification).join("\n"),
+    operation_analysis,
     main_attention_point: String(report.attention || ""),
     executive_direction: (Array.isArray(report.directions) ? report.directions : []).join("\n"),
     conclusion: String(report.validation || ""),
-    next_step: "Aprofundar a análise por meio de auditoria comercial, confrontando as respostas declaradas com dados, registros, rotinas e evidências de execução."
+    next_step: "A decisão agora é aprofundar estes pontos com a AXIS, confrontando as respostas com dados, registros, rotinas e evidências da operação, ou continuar conduzindo a gestão com base em percepções e informações cuja confiabilidade ainda é parcial. O aprofundamento transforma os pontos cegos identificados em evidências, prioridades e direcionamentos para construir maior previsibilidade. Esta leitura preliminar não antecipa conclusões nem promete resultados antes da investigação."
   };
   for (const field of TEXT_FIELDS) {
     if (!source_text[field].trim()) throw new Error("Texto de origem ausente: " + field);

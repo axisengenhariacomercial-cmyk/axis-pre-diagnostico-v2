@@ -33,6 +33,29 @@ function buildDirections(a) {
   return out;
 }
 
+function buildAxisAnalysis(a, fixed) {
+  const lowReliability = fixed.reliability === "Baixa" || /inconclusiv/i.test(String(fixed.maturity || ""));
+  const confidenceNote = lowReliability
+    ? "Como a confiabilidade foi classificada como baixa e a maturidade como inconclusiva, estas respostas permitem levantar perguntas, mas não sustentar conclusões sobre a operação."
+    : "Esta leitura organiza relações entre respostas declaradas; não comprova causas nem impactos e precisa ser confrontada com evidências da operação.";
+  const e1 = /follow-up/i.test(a.q14 || "") && /não temos um processo estruturado|pontual|sem um padrão/i.test(a.q15 || "")
+    ? "O respondente aponta o follow-up como etapa em que mais oportunidades são perdidas e declara que o acompanhamento não tem estrutura. Como as oportunidades chegam por indicação, parceiros e base de clientes, vale investigar se cada origem recebe um fluxo de atendimento e retomada compatível — ou se todas são tratadas da mesma forma. A questão central é verificar onde a continuidade se rompe entre a entrada da oportunidade e o próximo contato."
+    : "As respostas sobre processo e acompanhamento devem ser lidas em conjunto para verificar se as etapas comerciais têm critérios, responsáveis e continuidade reconhecíveis.";
+  const tracksStageConversion = /convers[aã]o.*etapa|etapa.*convers[aã]o/i.test(a.q16 || "");
+  let e2 = /sem uma rotina|de forma eventual|apenas quando surge/i.test(a.q17 || "") || /não conseguimos identificar|não temos dados suficientes/i.test(a.q18 || "")
+    ? "Os indicadores declarados incluem " + (a.q16 || "itens não especificados").toLowerCase() + (tracksStageConversion ? ", incluindo conversão por etapa." : ", mas não mencionam conversão por etapa.") + " Ao mesmo tempo, o respondente relata ausência de rotina definida e dificuldade para identificar quais etapas são mais eficazes. O ponto central não parece ser apenas acompanhar números, mas conectar volume de oportunidades, avanço no funil e resultado para localizar onde a operação ganha ou perde tração."
+    : "As respostas sobre indicadores, cadência e leitura das etapas devem ser aprofundadas para entender como os dados são usados nas decisões comerciais.";
+  if (/abaixo das metas/i.test(a.q26 || "") && /boa|muito boa/i.test(a.q13 || "")) e2 += " Há uma tensão entre a percepção de conversão (" + a.q13.toLowerCase() + ") e o relato de desempenho frequentemente abaixo das metas. Essa percepção não equivale, por si só, a uma taxa de conversão medida. Para explicar a distância em relação às metas, será necessário cruzar volume e origem das oportunidades, conversão real por etapa, ticket médio e resultado por vendedor.";
+  const e3 = /muito concentrado/i.test(a.q21 || "") && /pontual|não existe um processo estruturado/i.test(a.q22 || "")
+    ? "O respondente declara concentração dos resultados em poucos vendedores e desenvolvimento da equipe de forma pontual. Também relata que o processo comercial é seguido apenas parcialmente e que a metodologia existe parcialmente. Em conjunto, essas respostas levantam uma questão mais profunda: o desempenho está apoiado em uma forma de vender compartilhada pela equipe ou em práticas individuais dos principais vendedores? É necessário verificar quais etapas, critérios e abordagens são de fato reproduzidos pelo time."
+    : "As respostas sobre distribuição dos resultados e desenvolvimento da equipe merecem ser relacionadas para entender como o conhecimento comercial é compartilhado e como o desempenho pode ser reproduzido.";
+  return [
+    { key: "e1", label: "Eixo 1 — Processo comercial", analysis: e1, questions: ["As oportunidades de indicação, parceiros e base de clientes seguem o mesmo fluxo? O que muda no atendimento e na retomada conforme a origem?", "Quem assume cada oportunidade, qual é o próximo passo combinado e como se identifica que o follow-up deixou de acontecer?"] },
+    { key: "e2", label: "Eixo 2 — Indicadores e gestão", analysis: e2, questions: ["Os indicadores atuais permitem ligar volume de oportunidades a conversão por etapa, canal e vendedor? Como faturamento, ticket médio e avanço no funil explicam o desempenho frente às metas?", "Os indicadores são analisados em uma rotina que permite identificar desvios e agir antes do fechamento do período? Que decisão recente foi tomada a partir deles?"] },
+    { key: "e3", label: "Eixo 3 — Pessoas e sustentabilidade", analysis: e3, questions: ["Se um dos vendedores que mais contribuem para o resultado se ausentar, quais oportunidades, relacionamentos e práticas ficam vulneráveis?", "Quais etapas, critérios e abordagens dos vendedores de melhor desempenho estão documentados e são reproduzidos pelo restante da equipe — e quais ainda dependem de cada profissional?"] }
+  ].map(item => ({ ...item, confidence_note: confidenceNote }));
+}
+
 function buildReportPayload(row) {
   const processed = processSheetRow(row);
   const fixed = processed.fixed_results;
@@ -52,23 +75,32 @@ function buildReportPayload(row) {
     /não conseguimos identificar|não temos dados suficientes/i.test(a.q18 || "");
   const hasPeopleRisk = /muito concentrado/i.test(a.q21 || "") &&
     /pontual|não existe um processo estruturado/i.test(a.q22 || "");
+  const hasBroadChallengeSet = challenges.length >= 4;
+  const hasSystemAndDataGap = Boolean(a.q23) && Boolean(a.q16) && hasVisibilityGap &&
+    /confio parcialmente|confio pouco/i.test(a.q19 || "");
   const executive = [
-    "Este pré-diagnóstico oferece uma leitura preliminar, construída exclusivamente a partir das respostas declaradas. O motor AXIS V2 classificou a maturidade como " + maturity + " — " + fixed.maturity_label + ", com confiabilidade " + fixed.reliability + ".",
+    "Este pré-diagnóstico oferece uma leitura preliminar da operação comercial, construída exclusivamente a partir das respostas declaradas. Ele organiza os principais sinais identificados e indica questões que merecem investigação antes de qualquer conclusão definitiva.",
     "A prioridade informada é " + (priority ? priority.toLowerCase() : "não informada") + (performance ? ". Sobre o atingimento das metas, o respondente relata que está " + performance.toLowerCase() : "") + ".",
     hasPerceptionTension
-      ? "Um ponto que merece atenção é a coexistência de duas percepções: a conversão é avaliada como " + a.q13.toLowerCase() + ", enquanto o desempenho é descrito como frequentemente abaixo das metas. As respostas não explicam essa diferença; será necessário verificar volume e qualidade das oportunidades, critérios usados para avaliar conversão e resultados por etapa."
+      ? "A conversão é percebida como " + a.q13.toLowerCase() + ", mas o desempenho fica frequentemente abaixo das metas. Essa distância ainda não está explicada pelos indicadores declarados e precisa ser examinada por etapa, canal e vendedor."
       : "",
     hasFollowUpGap
-      ? "O follow-up foi apontado como a etapa de maior perda, e o acompanhamento das oportunidades foi descrito como não estruturado ou irregular. Em conjunto, essas respostas indicam uma frente objetiva de investigação: entender como cada oportunidade recebe responsável, próximo passo e prazo de retomada."
+      ? "O follow-up concentra a perda percebida, embora não exista um processo estruturado de acompanhamento. Falta verificar se cada oportunidade tem responsável, próximo passo e prazo de retomada definidos."
       : "",
     hasVisibilityGap
-      ? "A leitura gerencial também merece aprofundamento: embora alguns indicadores sejam acompanhados, a ausência de uma rotina definida e a dificuldade declarada para identificar etapas eficazes limitam, nesta etapa, a visibilidade sobre o que impulsiona ou compromete os resultados."
+      ? "Embora utilize CRM / ERP e acompanhe faturamento, oportunidades e ticket médio, a empresa não possui rotina definida de análise nem clareza sobre as etapas mais eficazes. A confiança parcial nos dados limita a leitura de onde o funil avança ou perde força."
       : "",
     hasPeopleRisk
-      ? "Por fim, a concentração do resultado em poucos vendedores, combinada ao desenvolvimento pontual da equipe, sinaliza um risco potencial de sustentabilidade. As respostas não comprovam dependência operacional; isso precisa ser testado com a distribuição de resultados e a capacidade de replicar práticas."
+      ? "O resultado concentrado em poucos vendedores e o desenvolvimento pontual levantam uma questão de escala: quanto do desempenho depende de práticas individuais ainda não compartilhadas pela equipe?"
+      : "",
+    hasBroadChallengeSet
+      ? "A empresa assinalou " + challenges.length + " frentes de desafio simultâneas, mas escolheu previsibilidade como prioridade. Essa amplitude, em uma operação com equipe de " + (processed.profile_context.team_size || "tamanho não informado") + ", reforça a necessidade de investigar como processo, indicadores, gestão e pessoas estão organizados em conjunto — não apenas tratar cada desafio isoladamente."
+      : "",
+    hasSystemAndDataGap
+      ? "O uso de sistema e o acompanhamento de indicadores não se traduzem, pelas respostas atuais, em confiança e visibilidade suficientes para orientar a gestão. É necessário verificar se a lacuna está na qualidade dos registros, nas definições dos indicadores ou na rotina de análise."
       : "",
     ambition ? "A ambição informada para os próximos anos é: " + ambition + "." : "",
-    "As respostas apontam onde aprofundar a análise, mas não permitem afirmar causas ou impactos. Esta leitura não representa auditoria nem validação independente da operação."
+    "As respostas revelam tensões e pontos cegos que afetam a capacidade de explicar e reproduzir os resultados. Elas orientam a investigação, mas não comprovam isoladamente causas ou impactos. Esta leitura não representa auditoria nem validação independente da operação."
   ].filter(Boolean).join(" ");
 
   const contextSignals = [];
@@ -83,37 +115,37 @@ function buildReportPayload(row) {
   else if (/muito concentrado/i.test(a.q21 || "")) contextSignals.push("A concentração de resultados em um ou poucos vendedores representa um risco potencial de sustentabilidade que precisa ser validado com dados de desempenho e continuidade.");
   const attention = [
     hasPerceptionTension
-      ? "A principal tensão a esclarecer está entre a conversão percebida como " + a.q13.toLowerCase() + " e o relato de desempenho frequentemente abaixo das metas. Não é possível concluir, apenas com essas respostas, se a diferença está no volume, na qualidade das oportunidades, no ticket, no ciclo de venda ou em outro fator."
+      ? "O principal ponto de atenção é a distância entre a conversão percebida e o resultado frente às metas. Sem conectar volume, avanço por etapa, canal e ticket, a empresa não consegue explicar essa diferença nem localizar com precisão onde as oportunidades deixam de avançar."
       : "",
     hasFollowUpGap
-      ? "O follow-up aparece como etapa de maior perda, enquanto o acompanhamento não possui estrutura declarada. A combinação torna prioritário reconstruir o percurso das oportunidades e verificar se existem responsáveis, próximos passos e prazos consistentes."
+      ? "O follow-up aparece como principal ponto de perda e não há acompanhamento estruturado. A investigação deve verificar como essa descontinuidade afeta a evolução e a previsibilidade do pipeline."
       : "",
     hasVisibilityGap
-      ? "A dificuldade para identificar etapas eficazes, somada à ausência de rotina de análise, reduz a capacidade de localizar em que ponto o processo perde eficiência. A confiabilidade dos registros e a forma como os indicadores são utilizados precisam ser verificadas."
+      ? "O sistema e os indicadores existentes ainda não se traduzem em uma leitura confiável do funil: faltam rotina de análise, clareza sobre etapas eficazes e confiança plena nos registros."
       : "",
     hasPeopleRisk
-      ? "A concentração de resultados em um ou poucos vendedores, junto ao desenvolvimento pontual, pode limitar a continuidade e a replicabilidade do desempenho. Trata-se de risco a validar, não de dependência operacional comprovada."
+      ? "A concentração do resultado e o desenvolvimento pontual podem limitar a reprodução do desempenho. É preciso verificar quais práticas estão documentadas e são compartilhadas pela equipe."
       : "",
     !hasPerceptionTension && !hasFollowUpGap && !hasVisibilityGap && !hasPeopleRisk
-      ? contextSignals.join(" ") || ("O motor sinalizou dimensões para aprofundamento: " + attentionAxes.map(item => item.label + " (" + item.classification + ")").join("; ") + ". As classificações não comprovam, isoladamente, causas ou impactos.")
+      ? contextSignals.join(" ") || "As respostas destacam temas que merecem aprofundamento. A análise deve considerar o contexto da operação e ser confrontada com registros e evidências antes de estabelecer prioridades definitivas."
       : ""
   ].filter(Boolean).join(" ");
 
   const directions = [
     hasFollowUpGap
-      ? "Reconstruir a jornada das oportunidades desde a entrada até o ganho ou a perda: identificar origem e canal, responsável, tempo até o primeiro contato, frequência e prazo das retomadas, critérios de avanço e motivo de encerramento. Confrontar a etapa de follow-up com os resultados por etapa para verificar onde a conversão se interrompe."
+      ? "Reconstruir o fluxo de oportunidades por origem e etapa, identificando responsáveis, próximo passo, prazo de retomada e motivos de perda. O objetivo é quantificar o vazamento no follow-up e entender quanto ele compromete a conversão e a previsibilidade do pipeline."
       : buildDirections(a)[0],
     hasVisibilityGap
-      ? "Auditar a base de gestão: conferir quais indicadores são registrados no " + (a.q23 || "sistema utilizado") + ", suas definições, origem, atualização e consistência histórica. Em seguida, verificar se existe uma cadência de análise que permita comparar oportunidades, conversão e metas e identificar desvios por canal e etapa."
+      ? "Avaliar a arquitetura de gestão dos dados no " + (a.q23 || "sistema utilizado") + ": conferir definições, origem, atualização e confiabilidade dos registros; conectar faturamento, oportunidades, ticket e conversão por etapa; e estabelecer quais leituras gerenciais hoje faltam para explicar os desvios frente às metas."
       : buildDirections(a)[1],
     hasPeopleRisk
-      ? "Analisar a distribuição de vendas e oportunidades por vendedor e verificar quanto do resultado está concentrado nos principais contribuidores. Investigar como abordagens eficazes são documentadas, compartilhadas e desenvolvidas na equipe; testar cenários de ausência sem presumir dependência antes da análise."
+      ? "Medir a concentração de vendas e oportunidades por vendedor e identificar quais práticas dos principais contribuidores são documentadas, compartilhadas e reproduzidas. O foco é determinar se o resultado está apoiado em um processo coletivo ou em desempenhos individuais difíceis de escalar."
       : buildDirections(a)[2]
   ];
   const validation = [
-    "As classificações, a maturidade e a confiabilidade são resultados determinísticos do motor AXIS V2 e não podem ser alterados pela camada de tradução executiva.",
+    "Esta leitura é preliminar e foi construída a partir das respostas declaradas pelo respondente.",
     "A prioridade e a ambição registradas refletem a percepção do respondente; devem orientar a investigação, não ser tratadas como evidência de causa.",
-    "Causas, impactos operacionais e prioridades definitivas dependem de investigação, evidências e validação na auditoria comercial completa.",
+    "Causas e impactos operacionais ou financeiros não são estabelecidos apenas pelas respostas do formulário; dependem de investigação e validação com evidências da operação.",
     "Respostas desconhecidas ou insuficientes não devem ser convertidas automaticamente em fragilidade."
   ].join(" ");
 
@@ -124,6 +156,7 @@ function buildReportPayload(row) {
     maturity: maturity + " — " + fixed.maturity_label,
     reliability: fixed.reliability,
     axes,
+    axis_analysis: buildAxisAnalysis(a, fixed),
     attention_axes: attentionAxes,
     executive,
     attention,

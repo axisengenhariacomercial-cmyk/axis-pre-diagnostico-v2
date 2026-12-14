@@ -6,6 +6,7 @@ const { translateReport } = require("./translation-client");
 const report = {
   id: "case-1", company: "Empresa Teste", executive: "Resumo original",
   attention: "Ponto de atenção original", directions: ["Direção 1", "Direção 2", "Direção 3"],
+  axis_analysis: [{ analysis: "Leitura operacional original", questions: ["Pergunta de investigação"] }],
   validation: "Limites originais", source_answers: { q1: "Resposta declarada" },
   fixed_results: { maturity: "Em desenvolvimento", reliability: "Alta", axes: { e1: "Atenção" } }
 };
