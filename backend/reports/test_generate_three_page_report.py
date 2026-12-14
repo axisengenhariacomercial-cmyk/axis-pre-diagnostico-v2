@@ -12,6 +12,12 @@ class ReportGeneratorTests(unittest.TestCase):
             "id": "REAL-020",
             "company": "AXIS TESTE DE INTEGRAÇÃO",
             "date": "11/12/2026",
+            "profile_context": {
+                "segment": "Consultoria",
+                "business_model": "B2B",
+                "revenue_range": "Acima de R$ 10 milhões até R$ 25 milhões",
+                "team_size": "4 a 5 pessoas"
+            },
             "maturity": "N2 — Em desenvolvimento",
             "reliability": "Média",
             "axes": [
@@ -32,7 +38,11 @@ class ReportGeneratorTests(unittest.TestCase):
                 "challenges": ["Gerar oportunidades", "Aumentar previsibilidade"],
                 "priority": "Aumentar previsibilidade",
                 "performance": "Abaixo das metas",
-                "ambition": "Ter uma operação previsível"
+                "ambition": "Ter uma operação previsível",
+                "conversion_perception": "Boa",
+                "loss_stage": "Follow-up",
+                "channels": ["Indicação de clientes", "Parceiros / Canais", "Base de clientes"],
+                "opportunity_system": "CRM / ERP"
             },
         }
 
@@ -77,6 +87,9 @@ class ReportGeneratorTests(unittest.TestCase):
             self.assertIn("Aumentar previsibilidade", text)
             self.assertIn("Abaixo das metas", text)
             self.assertIn("Ter uma operação previsível", text)
+            self.assertIn("Consultoria", text)
+            self.assertIn("Follow-up", text)
+            self.assertIn("CRM / ERP", text)
 
 
 if __name__ == "__main__":
