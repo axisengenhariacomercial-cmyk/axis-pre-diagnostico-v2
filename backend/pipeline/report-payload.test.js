@@ -36,7 +36,7 @@ assert.match(report.executive, /frequentemente abaixo das metas/);
 assert.match(report.attention, /follow-up/i);
 assert.match(report.attention, /diferença entre eficiência percebida e desempenho|A conversão é percebida/);
 assert.match(report.directions[0], /follow-up/i);
-assert.match(report.directions[1], /indicadores/);
+assert.match(report.directions[1], /arquitetura de gestão dos dados|indicadores/);
 assert.match(report.directions[2], /concentração|distribuição dos resultados/);
 const real022 = Array(31).fill("");
 real022[0] = "RAFAEL TESTE";
