@@ -17,7 +17,7 @@ const result = evaluate({
 assert.equal(result.axes.e1.classificacao, "Frágil");
 assert.equal(result.axes.e2.classificacao, "Inconclusivo");
 assert.equal(result.axes.e3.classificacao, "Fragilidade relevante");
-assert.equal(result.axes.e3.impactoConfirmado, undefined);
+assert.equal(result.axes.e3.impactoConfirmado, false);
 assert.equal(result.reliability, "Baixa");
 assert.equal(result.maturity, "Inconclusiva");
 console.log("REAL-022 — caso de homologação AXIS V2: aprovado.");
