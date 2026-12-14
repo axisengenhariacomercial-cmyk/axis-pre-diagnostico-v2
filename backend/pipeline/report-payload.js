@@ -75,6 +75,9 @@ function buildReportPayload(row) {
     /não conseguimos identificar|não temos dados suficientes/i.test(a.q18 || "");
   const hasPeopleRisk = /muito concentrado/i.test(a.q21 || "") &&
     /pontual|não existe um processo estruturado/i.test(a.q22 || "");
+  const hasBroadChallengeSet = challenges.length >= 4;
+  const hasSystemAndDataGap = Boolean(a.q23) && Boolean(a.q16) && hasVisibilityGap &&
+    /confio parcialmente|confio pouco/i.test(a.q19 || "");
   const executive = [
     "Este pré-diagnóstico oferece uma leitura preliminar da operação comercial, construída exclusivamente a partir das respostas declaradas. Ele organiza os principais sinais identificados e indica questões que merecem investigação antes de qualquer conclusão definitiva.",
     "A prioridade informada é " + (priority ? priority.toLowerCase() : "não informada") + (performance ? ". Sobre o atingimento das metas, o respondente relata que está " + performance.toLowerCase() : "") + ".",
@@ -89,6 +92,12 @@ function buildReportPayload(row) {
       : "",
     hasPeopleRisk
       ? "A concentração do resultado em poucos vendedores, somada ao desenvolvimento pontual da equipe e à execução parcial do processo, expõe a previsibilidade à variação da execução individual. A capacidade de reproduzir o desempenho ainda precisa ser demonstrada por evidências de distribuição de resultados e práticas compartilhadas."
+      : "",
+    hasBroadChallengeSet
+      ? "A empresa assinalou " + challenges.length + " frentes de desafio simultâneas, mas escolheu previsibilidade como prioridade. Essa amplitude, em uma operação com equipe de " + (processed.profile_context.team_size || "tamanho não informado") + ", reforça a necessidade de investigar como processo, indicadores, gestão e pessoas estão organizados em conjunto — não apenas tratar cada desafio isoladamente."
+      : "",
+    hasSystemAndDataGap
+      ? "O uso de sistema e o acompanhamento de indicadores não se traduzem, pelas respostas atuais, em confiança e visibilidade suficientes para orientar a gestão. É necessário verificar se a lacuna está na qualidade dos registros, nas definições dos indicadores ou na rotina de análise."
       : "",
     ambition ? "A ambição informada para os próximos anos é: " + ambition + "." : "",
     "As respostas revelam tensões e pontos cegos que afetam a capacidade de explicar e reproduzir os resultados. Elas orientam a investigação, mas não comprovam isoladamente causas ou impactos. Esta leitura não representa auditoria nem validação independente da operação."
