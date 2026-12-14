@@ -20,7 +20,7 @@ assert.equal(report.reliability, "Média");
 assert.equal(report.axes.length, 3);
 assert.equal(report.axis_analysis.length, 3);
 assert.match(report.axis_analysis[0].analysis, /follow-up/i);
-assert.match(report.axis_analysis[1].analysis, /indicadores disponíveis/i);
+assert.match(report.axis_analysis[1].analysis, /não incluem conversão por etapa/i);
 assert.match(report.axis_analysis[2].analysis, /desenvolvimento/i);
 assert.equal(report.axis_analysis[0].questions.length, 2);
 
@@ -72,8 +72,10 @@ assert.equal(report022.reliability, "Baixa");
 assert.equal(report022.axis_analysis.length, 3);
 assert.match(report022.axis_analysis[0].confidence_note, /confiabilidade foi classificada como baixa/i);
 assert.match(report022.axis_analysis[0].analysis, /respondente aponta o follow-up/i);
-assert.match(report022.axis_analysis[1].analysis, /percepção não equivale, por si só, a uma taxa de conversão medida/i);
-assert.match(report022.axis_analysis[2].analysis, /replicabilidade/i);
+assert.match(report022.axis_analysis[1].analysis, /não incluem conversão por etapa/i);
+assert.match(report022.axis_analysis[1].analysis, /Essa percepção não equivale, por si só, a uma taxa de conversão medida/i);
+assert.match(report022.axis_analysis[2].analysis, /processo comercial é seguido apenas parcialmente/i);
+assert.match(report022.axis_analysis[2].analysis, /práticas individuais dos principais vendedores/i);
 assert.ok(report022.axis_analysis.every(axis => axis.questions.length === 2));
 
 assert.equal(report022.strategic_context.priority, "Aumentar a previsibilidade das vendas");
