@@ -33,6 +33,10 @@ styles.add(ParagraphStyle(name="AXSmall3", fontName="Helvetica", fontSize=7.2, l
 styles.add(ParagraphStyle(name="AXCell3", fontName="Helvetica", fontSize=8, leading=10.5, textColor=INK))
 styles.add(ParagraphStyle(name="AXCellBold3", fontName="Helvetica-Bold", fontSize=8, leading=10, textColor=NAVY))
 styles.add(ParagraphStyle(name="AXWhite3", fontName="Helvetica-Bold", fontSize=7.5, leading=9, textColor=colors.white))
+styles.add(ParagraphStyle(name="AXAxisHead3", fontName="Helvetica-Bold", fontSize=8.2, leading=9.5, textColor=NAVY, spaceBefore=3, spaceAfter=1))
+styles.add(ParagraphStyle(name="AXAxisText3", fontName="Helvetica", fontSize=7.1, leading=8.6, textColor=INK, leftIndent=5, spaceAfter=2))
+styles.add(ParagraphStyle(name="AXAxisQuestion3", fontName="Helvetica", fontSize=7.1, leading=8.6, textColor=INK, leftIndent=8, spaceAfter=1))
+
 
 def p(value, style="AXBody3"):
     return Paragraph(escape(str(value or "")), styles[style])
@@ -147,8 +151,15 @@ def make_pdf(case, output_dir):
     if operation_analysis:
         story.append(p("LEITURA DOS TRÊS EIXOS", "AXSubTitle3"))
         for line in operation_analysis.splitlines():
-            if line.strip():
-                story.append(p(line.strip(), "AXBody3"))
+            line = line.strip()
+            if not line:
+                continue
+            if line.startswith("Eixo "):
+                story.append(p(line, "AXAxisHead3"))
+            elif line.startswith("Perguntas para aprofundamento:"):
+                story.append(p(line, "AXAxisQuestion3"))
+            else:
+                story.append(p(line, "AXAxisText3"))
     story += [
               p("COMO INTERPRETAR", "AXSubTitle3"),
               p("O motor AXIS V2 aplica regras determinísticas às respostas para classificar os três eixos e a maturidade. A classificação não deve ser confundida com uma conclusão sobre causas, desempenho financeiro ou impacto operacional comprovado."),
