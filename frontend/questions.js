@@ -5,14 +5,14 @@ window.AXIS_STEPS = [
 {id:"company",title:"Sobre você e sua empresa",description:"Vamos começar entendendo quem responde e o contexto da operação.",fields:[
 {id:"respondentName",question:"Q1",label:"Seu nome",type:"text",required:true},
 {id:"companyName",question:"Q2",label:"Nome da Empresa",type:"text",required:true},
-{id:"cnpj",question:"Q3",label:"CNPJ",type:"text",required:false},
+{id:"cnpj",question:"Q3",label:"CNPJ",type:"text",required:false,mask:"cnpj",placeholder:"00.000.000/0000-00",helper:"Informe um CNPJ válido. Campo opcional."},
 {id:"role",question:"Q4",label:"Qual é o seu cargo na empresa?",type:"select",required:true,options:["Sócio / Proprietário","CEO / Diretor","Diretor Comercial","Gerente Comercial","Coordenador / Supervisor","Outro"]},
 {id:"segment",question:"Q5",label:"Qual é o segmento da sua empresa?",type:"select",required:true,options:["Tecnologia / SaaS","Consultoria","Serviços financeiros","Contabilidade / BPO","Serviços profissionais","Educação","Indústria","Distribuição / Atacado","Agronegócio","Outro"]},
 {id:"businessModel",question:"Q6",label:"Qual é o modelo predominante da sua operação comercial?",type:"select",required:true,options:["B2B","B2C","B2B e B2C","Outro"]},
 {id:"revenueRange",question:"Q7",label:"Qual é o faturamento anual aproximado da sua empresa?",type:"select",required:true,options:["Até R$ 250 mil","Acima de R$ 250 mil até R$ 500 mil","Acima de R$ 500 mil até R$ 1 milhão","Acima de R$ 1 milhão até R$ 3 milhões","Acima de R$ 3 milhões até R$ 5 milhões","Acima de R$ 5 milhões até R$ 10 milhões","Acima de R$ 10 milhões até R$ 25 milhões","Acima de R$ 25 milhões até R$ 50 milhões","Acima de R$ 50 milhões até R$ 100 milhões","Acima de R$ 100 milhões"]},
 {id:"teamSize",question:"Q8",label:"Quantas pessoas atuam diretamente na área comercial?",type:"select",required:true,options:["1 pessoa","2 a 3 pessoas","4 a 5 pessoas","6 a 10 pessoas","11 a 20 pessoas","21 a 50 pessoas","51 a 100 pessoas","Acima de 100 pessoas"]},
-{id:"email",question:"Q9",label:"Qual é o seu e-mail profissional?",type:"email",required:true},
-{id:"whatsapp",question:"Q10",label:"WhatsApp",type:"tel",required:true}]},
+{id:"email",question:"Q9",label:"Qual é o seu e-mail profissional?",type:"email",required:true,placeholder:"nome@empresa.com.br",helper:"Use um endereço de e-mail válido."},
+{id:"whatsapp",question:"Q10",label:"WhatsApp",type:"tel",required:true,mask:"phone",placeholder:"(21) 99999-9999",helper:"Informe DDD e número com 10 ou 11 dígitos."}]},
 {id:"structure",title:"Estrutura e consistência comercial",description:"Agora, vamos entender como a operação comercial funciona no dia a dia.",fields:[
 {id:"q11",question:"Q11",label:"A sua empresa tem um processo comercial estruturado, com passos definidos da oportunidade ao fechamento da venda?",type:"select",required:true,options:["Sim, totalmente definido e seguido pela equipe","Sim, mas ainda existem algumas inconsistências","Existe parcialmente, mas não é seguido de forma consistente","Não, cada vendedor conduz de uma forma"]},
 {id:"q12",question:"Q12",label:"Quais são as principais fontes de geração de oportunidades da sua empresa?",type:"checkbox",required:true,options:["Prospecção Ativa / Outbound","Marketing / Inbound / Tráfego Pago","Indicação de clientes","Parceiros / Canais","Eventos / Feiras","Base de clientes","Marketplace / Plataformas","Outras fontes","Não temos uma estratégia estruturada de geração de oportunidades","Não sei dizer"]},
