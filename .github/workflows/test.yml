@@ -31,6 +31,8 @@ jobs:
         run: node backend/engine/axis-engine.test.js
       - name: Teste — Motor REAL-020
         run: node backend/engine/axis-engine.real-020.test.js
+      - name: Teste — Motor REAL-022
+        run: node backend/engine/axis-engine.real-022.test.js
       - name: Teste — Mapeamento Sheets
         run: node api/lib/sheets-mapping.test.js
       - name: Teste — Contrato de tradução
