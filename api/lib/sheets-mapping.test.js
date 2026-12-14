@@ -10,6 +10,7 @@ const payload = {
     businessModel: "B2B",
     revenueRange: "R$ 1 milhão a R$ 5 milhões",
     teamSize: "2 a 5",
+    cnpj: "11.222.333/0001-81",
     email: "teste@axis.com.br",
     whatsapp: "+5521999999999",
     q11: "Sim",
@@ -50,4 +51,12 @@ assert.match(validatePayload({answers:{}}), /Campo obrigatório ausente/);
 const invalidPriority = structuredClone(payload);
 invalidPriority.answers.q25 = "Aumentar ticket médio";
 assert.match(validatePayload(invalidPriority), /Q25 deve corresponder/);
+const invalidCnpj = structuredClone(payload); invalidCnpj.answers.cnpj = "11.222.333/0001-80";
+assert.match(validatePayload(invalidCnpj), /CNPJ inválido/);
+const invalidPhone = structuredClone(payload); invalidPhone.answers.whatsapp = "123";
+assert.match(validatePayload(invalidPhone), /WhatsApp inválido/);
+const invalidEmail = structuredClone(payload); invalidEmail.answers.email = "rafael@";
+assert.match(validatePayload(invalidEmail), /E-mail inválido/);
+const noCnpj = structuredClone(payload); delete noCnpj.answers.cnpj;
+assert.equal(validatePayload(noCnpj), null);
 console.log("Sheets mapping tests passed.");
